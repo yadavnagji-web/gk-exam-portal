@@ -1368,8 +1368,7 @@
     // Robust UTR Extraction Regex Function
     function extractUtr(rawText) {
       if (!rawText) return null;
-      const clean = rawText.replace(/[
-]+/g, " ");
+      const clean = rawText.split(/\s+/).join(" ");
 
       // 1. Explicit UTR / Ref No pattern
       const utrMatch = clean.match(/(?:UTR|Ref(?:erence)?\s*(?:No)?|RRN|Txn\s*ID)[:\s#]*([0-9]{12})/i);
@@ -1381,7 +1380,7 @@
         return numMatches[0];
       }
 
-      // 3. PhonePe Transaction ID (T + 20+ digits)
+      // 3. PhonePe Transaction ID (T + 18-25 digits)
       const ppeMatch = clean.match(/\b(T[0-9]{18,25})\b/i);
       if (ppeMatch && ppeMatch[1]) return ppeMatch[1];
 
