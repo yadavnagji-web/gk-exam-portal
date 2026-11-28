@@ -160,85 +160,36 @@
           </div>
         </div>
 
-        <!-- 1. LEVEL SELECTION: DROPDOWN & COMPACT PILLS (BY DEFAULT UNSELECTED TO PREVENT ERRORS) -->
-        <div class="space-y-3">
+        <!-- 1. LEVEL SELECTION: DROPDOWN ONLY (UNSELECTED BY DEFAULT TO PREVENT MISTAKES) -->
+        <div class="space-y-2.5">
           
-          <!-- Dropdown Menu (Primary Selection to Prevent Mistakes) -->
-          <div class="space-y-1.5">
-            <label for="levelSelectDropdown" class="block text-xs sm:text-sm font-black text-slate-900 flex items-center justify-between">
-              <span class="flex items-center gap-1.5">
-                <i data-lucide="award" class="w-4 h-4 text-indigo-600"></i>
-                <span>अपना परीक्षा स्तर / लेवल चुनें (Select Your Exam Level):</span>
-              </span>
-              <span class="text-rose-600 text-[11px] font-bold animate-pulse">* चयन अनिवार्य</span>
-            </label>
+          <label for="levelSelectDropdown" class="block text-xs sm:text-sm font-black text-slate-900 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4 text-indigo-600"></i>
+              <span>अपना परीक्षा स्तर / लेवल चुनें (Select Your Exam Level):</span>
+            </span>
+            <span class="text-rose-600 text-[11px] font-bold animate-pulse">* चयन अनिवार्य</span>
+          </label>
 
-            <div class="relative">
-              <select id="levelSelectDropdown" onchange="handleDropdownLevelChange(this.value)"
-                class="w-full px-3.5 py-2.5 sm:py-3 rounded-2xl border-2 border-indigo-400 hover:border-indigo-600 bg-white font-bold text-xs sm:text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition cursor-pointer appearance-none">
-                <option value="" disabled selected>👉 यहाँ क्लिक करके अपना परीक्षा स्तर (Level) चुनें --</option>
-                <option value="LEVEL-1 (12th ABOVE)">LEVEL-1 (12वीं से ऊपर / कॉलेज स्तर) — शुल्क: ₹20</option>
-                <option value="LEVEL-2 (CLASS 9-12)">LEVEL-2 (कक्षा 9 से 12 / स्कूल स्तर) — शुल्क: ₹20</option>
-                <option value="LEVEL-3 (CLASS 5-8)">LEVEL-3 (कक्षा 5 से 8 / प्राथमिक स्तर) — शुल्क: ₹10</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-indigo-700">
-                <i data-lucide="chevron-down" class="w-4 h-4"></i>
-              </div>
+          <!-- PRIMARY SELECTION DROPDOWN ONLY -->
+          <div class="relative">
+            <select id="levelSelectDropdown" onchange="handleDropdownLevelChange(this.value)"
+              class="w-full px-3.5 py-3 rounded-2xl border-2 border-indigo-400 hover:border-indigo-600 bg-white font-bold text-xs sm:text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 outline-none transition cursor-pointer appearance-none">
+              <option value="" disabled selected>👉 यहाँ क्लिक करके अपना परीक्षा स्तर (Level) चुनें --</option>
+              <option value="LEVEL-1 (12th ABOVE)">LEVEL-1 (12वीं से ऊपर / कॉलेज स्तर) — शुल्क: ₹20</option>
+              <option value="LEVEL-2 (CLASS 9-12)">LEVEL-2 (कक्षा 9 से 12 / स्कूल स्तर) — शुल्क: ₹20</option>
+              <option value="LEVEL-3 (CLASS 5-8)">LEVEL-3 (कक्षा 5 से 8 / प्राथमिक स्तर) — शुल्क: ₹10</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-indigo-700">
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
             </div>
-            <p class="text-[11px] text-slate-500">
-              💡 गलती से बचने के लिए ड्रॉपडाउन से सही स्तर चुनें या नीचे दिए गए छोटे बटनों पर क्लिक करें।
-            </p>
-          </div>
-
-          <!-- COMPACT QUICK-SELECT BUTTONS (SMALLER BUTTONS) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="levelSelectionGrid">
-            
-            <!-- Level 1 Pill -->
-            <div id="levelCard1" onclick="selectLevelCard('LEVEL-1 (12th ABOVE)', 20)" 
-              class="cursor-pointer py-2 px-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition shadow-sm flex items-center justify-between gap-2 group active:scale-98">
-              <div class="flex items-center gap-2">
-                <span id="levelBadge1" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 group-hover:bg-indigo-600 group-hover:text-white transition">L-1</span>
-                <div class="leading-tight">
-                  <h4 class="text-xs font-bold text-slate-900">12वीं से ऊपर (College)</h4>
-                  <span class="text-[10px] text-slate-500">क्रमांक 1001 से</span>
-                </div>
-              </div>
-              <span class="text-xs font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200">₹20</span>
-            </div>
-
-            <!-- Level 2 Pill -->
-            <div id="levelCard2" onclick="selectLevelCard('LEVEL-2 (CLASS 9-12)', 20)" 
-              class="cursor-pointer py-2 px-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 bg-white transition shadow-sm flex items-center justify-between gap-2 group active:scale-98">
-              <div class="flex items-center gap-2">
-                <span id="levelBadge2" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 group-hover:bg-blue-600 group-hover:text-white transition">L-2</span>
-                <div class="leading-tight">
-                  <h4 class="text-xs font-bold text-slate-900">कक्षा 9 से 12 (School)</h4>
-                  <span class="text-[10px] text-slate-500">क्रमांक 2001 से</span>
-                </div>
-              </div>
-              <span class="text-xs font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200">₹20</span>
-            </div>
-
-            <!-- Level 3 Pill -->
-            <div id="levelCard3" onclick="selectLevelCard('LEVEL-3 (CLASS 5-8)', 10)" 
-              class="cursor-pointer py-2 px-3 rounded-xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition shadow-sm flex items-center justify-between gap-2 group active:scale-98">
-              <div class="flex items-center gap-2">
-                <span id="levelBadge3" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 group-hover:bg-emerald-600 group-hover:text-white transition">L-3</span>
-                <div class="leading-tight">
-                  <h4 class="text-xs font-bold text-slate-900">कक्षा 5 से 8 (School)</h4>
-                  <span class="text-[10px] text-slate-500">क्रमांक 3001 से</span>
-                </div>
-              </div>
-              <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">₹10</span>
-            </div>
-
           </div>
 
           <!-- Active Level Fee Info Bar -->
           <div id="activeLevelInfoBar" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs transition">
             <span class="font-bold text-slate-700 flex items-center gap-1.5">
               <i id="levelSelectedCheckIcon" data-lucide="info" class="w-4 h-4 text-amber-600"></i>
-              <span>चयनित स्तर: <strong id="activeLevelText" class="text-slate-900 font-black">कृपया ऊपर से स्तर चुनें</strong></span>
+              <span>चयनित स्तर: <strong id="activeLevelText" class="text-slate-900 font-black">कृपया ऊपर ड्रॉपडाउन से स्तर चुनें</strong></span>
             </span>
             <span class="font-black text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-300 text-xs sm:text-sm">
               देय शुल्क: <span id="activeFeeBadge" class="text-slate-700 font-bold">₹ --</span>
@@ -246,7 +197,7 @@
           </div>
         </div>
 
-        <!-- 2. PAYMENT METHODS (UPI APP LAUNCHER & SCANNABLE QR) -->
+        <!-- 2. PAYMENT METHODS (SCANNABLE QR & OFFICIAL UPI ID) -->
         <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-blue-50/50 border border-blue-200/90 space-y-4">
           
           <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
@@ -260,7 +211,7 @@
                 </div>
 
                 <div class="w-40 h-40 sm:w-44 sm:h-44 bg-white p-1 rounded-lg flex items-center justify-center">
-                  <img id="mainQrImage" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCAQAAAABUY/ToAAAEbklEQVR4nO1dbY7iMAx13Erzs0hzgD0K3GCPtNqbwVE4wEjtT6Qir+zYSVhpthBgZ0j9flRQ8gTNPMWfyQSCOhywkgjgzCXg4ojP4Mwl4OKIz+DMp87QFBS7KYR497A5h/ISer4HYCN7/6tcAVwJE4jGjgSwHTu+AOgrvrkfZh5ycU8Y+9d6TnTmkzUEACKQme90qpw9vyoUFmWmanINLQPXyJzeWE3nEHYiqfEcTVvYTf3TvvMm4G3DCzjzP83QMJvJOrJnNBCFIP7Qjxno9+Yp33kT8LbhBZz5vBnq5VoG+MMpEPvPcPj50RNM7zPA1M/2KQ+d7vtOdGZTMwTRYRaoT/2vi8L9ofaUgNXMXpcWgawvjMMGoitEbMaKtw/5TnRmk3HZwMZKorFBwy/a88dp9ZEwTUK3GLB5bN+YEvAu5jnQfnqjqBJGFJLo6rA5Bwv/Ldv4tb+2DljJA2de7w91lgFKSSLJCsEgSUUeJylHGcv3fB1aBK6ECURinmJSMb8VvXSWVExqkg88T92iErCa2eeXWiszgwbb8R0Ipm4OMG3YnT73tB3PzOhe7jnRmc+vl83qRItjHY1XdqzFvkkG0qoebsuWgSthQllutaArx2UUa67mCqnMPC5rUAlYzQQTiDrRFpKpd03FW8sBqLf0Ws+Jzny2T01FOtoq82rQuqJ4r6kh19BVwHWtQxSj92zLsmmDFLBdwNehxpSA9/Yx7jguCxuxVicu2bMTPb1R+JWrZLEBRPtBXvA5K4G1RFgLEzTbUyw30gBy8SkVtkzTRb4OtaYEvL9eRsmC5ex0Rxfekow3Sbkta0wJ+Bh/aMz5oeRTk3XACtTZdg21pwS8mznM5g9Jnno4RR8JpBtNQ32J/E8hBO4HedHnvB1YwVntvg6Kdiv6Q2rfKG/piLBCmtuy1pSA1UwoIvqIWFpVIZEmprUfRGv5rqEGlYD3+0OdBmdxHTKpQHSFUrI6XlxDDSoBH9Q/NFvaOtc/xssiiHU0ui1rTQlYzYTsBZWZouj2gBm0aMZSQd/zQw0qAauZcNHioVKxohnYZtcU/nu9rFkl4CN6PyiuPik/9HeVbEx1e7dlDSoBH9GDBtJqlvLU1nQ2x4ttuk/e0ms9Jzrz6esQ5V4hc3ty6xAjxvtpO7VraBm4tvwQpIRQ3uEhMOUoLPno61BjSsBqJlCBFOXrcgOXGxVTqcw11KAS8DHnoIEI5BS3LGaniPayjVFOkfnyX1sJrCWCM5fQ8/oSLZU0l4XteIYAw0fQIz+gIzjseIOQ7LfnLfnbIx8D4nO7BFwVM8QjFq17EbZHPc0KtsdeVx8+0kqPI9q86nPWAKtYqz1Lb0z3GEUd1pADNvepW1MCPoxJHIiFnRyox55R6v2wDjX2kaSz+jv82uuBN4y9hDOvmyFKIbxaNfGu4wh9pS1p2eb53C4BV8Lsy60a0zuF6GJP77N413D4eQqkp8h8/a9FZ37DGQr+vxYWgEsDPoUzl4CLIz6DM5fwWjP0B7zE/TKyq60BAAAAAElFTkSuQmCC" alt="JALAD PRINTERS High Contrast Scannable QR" class="w-full h-full object-contain">
+                  <img id="mainQrImage" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCAQAAAABUY/ToAAAEbklEQVR4nO1dbY7iMAx13Erzs0hzgD0K3GCPtNqbwVE4wEjtT6Qir+zYSVhpthBgZ0j9flRQ8gTNPMWfyQSCOhywkgjgzCXg4ojP4Mwl4OKIz+DMp87QFBS7KYR497A5h/ISer4HYCN7/6tcAVwJE4jGjgSwHTu+AOgrvrkfZh5ycU8Y+9d6TnTmkzUEACKQme90qpw9vyoUFmWmanINLQPXyJzeWE3nEHYiqfEcTVvYTf3TvvMm4G3DCzjzP83QMJvJOrJnNBCFIP7Qjxno9+Yp33kT8LbhBZz5vBnq5VoG+MMpEPvPcPj50RNM7zPA1M/2KQ+d7vtOdGZTMwTRYRaoT/2vi8L9ofaUgNXMXpcWgawvjMMGoitEbMaKtw/5TnRmk3HZwMZKorFBwy/a88dp9ZEwTUK3GLB5bN+YEvAu5jnQfnqjqBJGFJLo6rA5Bwv/Ldv4tb+2DljJA2de7w91lgFKSSLJCsEgSUUeJylHGcv3fB1aBK6ECURinmJSMb8VvXSWVExqkg88T92iErCa2eeXWiszgwbb8R0Ipm4OMG3YnT73tB3PzOhe7jnRmc+vl83qRItjHY1XdqzFvkkG0qoebsuWgSthQllutaArx2UUa67mCqnMPC5rUAlYzQQTiDrRFpKpd03FW8sBqLf0Ws+Jzny2T01FOtoq82rQuqJ4r6kh19BVwHWtQxSj92zLsmmDFLBdwNehxpSA9/Yx7jguCxuxVicu2bMTPb1R+JWrZLEBRPtBXvA5K4G1RFgLEzTbUyw30gBy8SkVtkzTRb4OtaYEvL9eRsmC5ex0Rxfekow3Sbkta0wJ+Bh/aMz5oeRTk3XACtTZdg21pwS8mznM5g9Jnno4RR8JBtNQ32J/E8hBO4HedHnvB1YwVntvg6Kdiv6Q2rfKG/piLBCmtuy1pSA1UwoIvqIWFpVIZEmprUfRGv5rqEGlYD3+0OdBmdxHTKpQHSFUrI6XlxDDSoBH9Q/NFvaOtc/xssiiHU0ui1rTQlYzYTsBZWZouj2gBm0aMZSQd/zQw0qAauZcNHioVKxohnYZtcU/nu9rFkl4CN6PyiuPik/9HeVbEx1e7dlDSoBH9GDBtJqlvLU1nQ2x4ttuk/e0ms9Jzrz6esQ5V4hc3ty6xAjxvtpO7VraBm4tvwQpIRQ3uEhMOUoLPno61BjSsBqJlCBFOXrcgOXGxVTqcw11KAS8DHnoIEI5BS3LGaniPayjVFOkfnyX1sJrCWCM5fQ8/oSLZU0l4XteIYAw0fQIz+gIzjseIOQ7LfnLfnbIx8D4nO7BFwVM8QjFq17EbZHPc0KtsdeVx8+0kqPI9q86nPWAKtYqz1Lb0z3GEUd1pADNvepW1MCPoxJHIiFnRyox55R6v2wDjX2kaSz+jv82uuBN4y9hDOvmyFKIbxaNfGu4wh9pS1p2eb53C4BV8Lsy60a0zuF6GJP77N413D4eQqkp8h8/a9FZ37DGQr+vxYWgEsDPoUzl4CLIz6DM5fwWjP0B7zE/TKyq60BAAAAAElFTkSuQmCC" alt="JALAD PRINTERS Official QR Code" class="w-full h-full object-contain">
                 </div>
 
                 <div class="mt-2 pt-1.5 border-t border-slate-200 w-full">
@@ -273,72 +224,60 @@
                 </div>
               </div>
 
-              <!-- QR Style Switcher -->
-              <div class="flex items-center gap-1.5 mt-2.5 text-[11px]">
-                <button type="button" id="btnQrAutoFee" onclick="switchQrStyle('auto')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px] shadow-sm transition">
-                  ✓ ऑटो शुल्क QR
-                </button>
-                <button type="button" id="btnQrMerchant" onclick="switchQrStyle('merchant')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold text-[10px] hover:bg-slate-300 transition">
-                  मूल मर्चेंट QR
-                </button>
-              </div>
+              <!-- Download QR Button (Scan from Gallery in PhonePe/GPay) -->
+              <button type="button" onclick="downloadQrImage()" class="mt-2.5 w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>📥 QR इमेज डाउनलोड करें</span>
+              </button>
             </div>
 
-            <!-- PAYMENT OPTIONS & DIRECT 1-CLICK BUTTONS -->
-            <div class="flex-1 w-full space-y-3">
+            <!-- PAYMENT OPTIONS: OFFICIAL UPI ID & CLEAR INSTRUCTIONS -->
+            <div class="flex-1 w-full space-y-3.5">
               
-              <!-- Official UPI ID with Copy -->
-              <div>
-                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">आधिकारिक UPI ID:</span>
-                <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
-                  <input type="text" id="displayUpiId" value="jalad63675358@barodampay" readonly class="bg-transparent text-xs sm:text-sm font-mono font-bold text-slate-800 flex-1 outline-none select-all">
-                  <button type="button" onclick="copyUPI()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+              <!-- Official UPI ID with 1-Click Copy -->
+              <div class="space-y-1.5">
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+                  <span>आधिकारिक भुगतान UPI ID:</span>
+                </span>
+                <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-300 shadow-sm">
+                  <input type="text" id="displayUpiId" value="jalad63675358@barodampay" readonly class="bg-transparent text-xs sm:text-sm font-mono font-bold text-slate-900 flex-1 outline-none select-all">
+                  <button type="button" onclick="copyUPI()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm shrink-0">
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    <span id="copyBtnText">Copy</span>
+                    <span id="copyBtnText">UPI ID कॉपी करें</span>
                   </button>
                 </div>
               </div>
 
-              <!-- 100% WORKING 1-CLICK MOBILE PAYMENT BUTTONS -->
-              <div class="space-y-2 pt-1">
-                <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
-                  <i data-lucide="smartphone" class="w-3.5 h-3.5 text-blue-600"></i>
-                  <span>मोबाइल में 1-क्लिक से पे करें (ऑटो राशि <span class="activeFeeSpan text-indigo-700 font-black">₹20</span> दर्ज होगी):</span>
-                </span>
-                
-                <!-- Universal One-Click Launch Button -->
-                <button type="button" onclick="triggerDirectUpi('universal')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 active:scale-98">
-                  <i data-lucide="external-link" class="w-4 h-4"></i>
-                  <span>📲 किसी भी UPI App से सीधे पे करें (GPay/PhonePe/Paytm)</span>
-                </button>
+              <!-- Payment Steps Guide Card -->
+              <div class="p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm space-y-2">
+                <h5 class="text-xs font-black text-slate-800 flex items-center gap-1.5 uppercase">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                  <span>भुगतान कैसे करें (Payment Steps):</span>
+                </h5>
+                <ol class="text-xs text-slate-700 space-y-1.5 list-decimal list-inside leading-relaxed">
+                  <li>अपने फोन में <strong>PhonePe, Google Pay, Paytm</strong> या कोई भी UPI ऐप खोलें।</li>
+                  <li>बगल में दिए गए <strong>QR कोड को स्कैन करें</strong> (या <strong>UPI ID कॉपी</strong> करके भेजें)।</li>
+                  <li>चुने गए लेवल अनुसार <strong><span class="activeFeeSpan text-indigo-700 font-black">₹20</span></strong> का भुगतान करें।</li>
+                  <li>सफल भुगतान का <strong>स्क्रीनशॉट लें</strong> और नीचे अपलोड करें (UTR स्वतः स्कैन होगा)।</li>
+                </ol>
+              </div>
 
-                <!-- Individual Specific App Buttons Grid -->
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="triggerDirectUpi('phonepe')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-                    <i data-lucide="send" class="w-3.5 h-3.5"></i> PhonePe
-                  </button>
-                  <button type="button" onclick="triggerDirectUpi('gpay')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Google Pay
-                  </button>
-                  <button type="button" onclick="triggerDirectUpi('paytm')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-sm transition active:scale-95">
-                    <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Paytm
-                  </button>
-                  <button type="button" onclick="triggerDirectUpi('bhim')" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-                    <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> BHIM UPI
-                  </button>
+              <!-- Supported Apps Badges -->
+              <div class="flex items-center gap-2 text-[11px] text-slate-600 font-semibold pt-0.5">
+                <span>समर्थित ऐप्स:</span>
+                <div class="flex flex-wrap gap-1.5 text-[10px]">
+                  <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold border border-purple-200">PhonePe</span>
+                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold border border-blue-200">Google Pay</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200">Paytm</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-200">BHIM / All UPI</span>
                 </div>
-
-                <!-- Fallback guidance alert -->
-                <p class="text-[10px] text-slate-500 leading-normal">
-                  ℹ️ <em>नोट: यदि आप कंप्यूटर पर हैं या ब्राउज़र ऐप नहीं खोल रहा है, तो ऊपर दिए गए QR कोड को मोबाइल से स्कैन करें या UPI ID पर भुगतान करें।</em>
-                </p>
               </div>
 
             </div>
           </div>
 
         </div>
-
 
         <!-- 3. SCREENSHOT UPLOAD & AUTOMATIC UTR / TXN SCANNER -->
         <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/80 border-2 border-amber-300 space-y-3">
@@ -1371,7 +1310,7 @@
       }
     }
 
-    // LEVEL SELECTION HANDLER (DROPDOWN & COMPACT CARDS)
+    // LEVEL SELECTION HANDLER (DROPDOWN ONLY)
     function handleDropdownLevelChange(val) {
       if (val === "LEVEL-1 (12th ABOVE)") {
         selectLevelCard("LEVEL-1 (12th ABOVE)", 20);
@@ -1393,25 +1332,8 @@
     }
 
     function updateLevelUI() {
-      const c1 = document.getElementById("levelCard1");
-      const c2 = document.getElementById("levelCard2");
-      const c3 = document.getElementById("levelCard3");
-      const b1 = document.getElementById("levelBadge1");
-      const b2 = document.getElementById("levelBadge2");
-      const b3 = document.getElementById("levelBadge3");
       const infoBar = document.getElementById("activeLevelInfoBar");
       const checkIcon = document.getElementById("levelSelectedCheckIcon");
-
-      // Reset all compact cards
-      [c1, c2, c3].forEach(c => {
-        if (c) {
-          c.classList.remove("border-indigo-600", "bg-indigo-50/80", "ring-2", "ring-indigo-300", "border-emerald-600", "bg-emerald-50/80", "ring-emerald-300");
-          c.classList.add("border-slate-200", "bg-white");
-        }
-      });
-      if (b1) { b1.classList.remove("bg-indigo-600", "text-white"); b1.classList.add("bg-slate-200", "text-slate-700"); }
-      if (b2) { b2.classList.remove("bg-blue-600", "text-white"); b2.classList.add("bg-slate-200", "text-slate-700"); }
-      if (b3) { b3.classList.remove("bg-emerald-600", "text-white"); b3.classList.add("bg-slate-200", "text-slate-700"); }
 
       if (!selectedLevel) {
         // UNSELECTED STATE
@@ -1433,27 +1355,6 @@
         updateQrImage();
         lucide.createIcons();
         return;
-      }
-
-      // HIGHLIGHT SELECTED LEVEL
-      if (selectedLevel.indexOf("LEVEL-1") !== -1) {
-        if (c1) {
-          c1.classList.remove("border-slate-200", "bg-white");
-          c1.classList.add("border-indigo-600", "bg-indigo-50/80", "ring-2", "ring-indigo-300");
-        }
-        if (b1) { b1.classList.remove("bg-slate-200", "text-slate-700"); b1.classList.add("bg-indigo-600", "text-white"); }
-      } else if (selectedLevel.indexOf("LEVEL-2") !== -1) {
-        if (c2) {
-          c2.classList.remove("border-slate-200", "bg-white");
-          c2.classList.add("border-indigo-600", "bg-indigo-50/80", "ring-2", "ring-indigo-300");
-        }
-        if (b2) { b2.classList.remove("bg-slate-200", "text-slate-700"); b2.classList.add("bg-blue-600", "text-white"); }
-      } else {
-        if (c3) {
-          c3.classList.remove("border-slate-200", "bg-white");
-          c3.classList.add("border-emerald-600", "bg-emerald-50/80", "ring-2", "ring-emerald-300");
-        }
-        if (b3) { b3.classList.remove("bg-slate-200", "text-slate-700"); b3.classList.add("bg-emerald-600", "text-white"); }
       }
 
       // Info Bar Active
@@ -1480,31 +1381,17 @@
 
     function updateQrImage() {
       const qrImg = document.getElementById("mainQrImage");
-      const btnAuto = document.getElementById("btnQrAutoFee");
-      const btnMerch = document.getElementById("btnQrMerchant");
+      if (!qrImg) return;
 
-      if (activeQrMode === "merchant") {
-        qrImg.src = "data:image/png;base64," + QR_MERCHANT_B64;
-        btnMerch.classList.add("bg-blue-600", "text-white");
-        btnMerch.classList.remove("bg-slate-200", "text-slate-700");
-        btnAuto.classList.remove("bg-blue-600", "text-white");
-        btnAuto.classList.add("bg-slate-200", "text-slate-700");
-        document.getElementById("qrAmountTag").innerText = "मर्चेंट स्टैंडी QR";
+      if (selectedFee === 20) {
+        qrImg.src = "data:image/png;base64," + QR_20_B64;
+        document.getElementById("qrAmountTag").innerText = "शुल्क: ₹20";
+      } else if (selectedFee === 10) {
+        qrImg.src = "data:image/png;base64," + QR_10_B64;
+        document.getElementById("qrAmountTag").innerText = "शुल्क: ₹10";
       } else {
-        if (selectedFee === 20) {
-          qrImg.src = "data:image/png;base64," + QR_20_B64;
-          document.getElementById("qrAmountTag").innerText = "शुल्क: ₹20 (Auto)";
-        } else if (selectedFee === 10) {
-          qrImg.src = "data:image/png;base64," + QR_10_B64;
-          document.getElementById("qrAmountTag").innerText = "शुल्क: ₹10 (Auto)";
-        } else {
-          qrImg.src = "data:image/png;base64," + QR_MERCHANT_B64;
-          document.getElementById("qrAmountTag").innerText = "लेवल चुनते ही ₹20/₹10 QR सक्रिय होगा";
-        }
-        btnAuto.classList.add("bg-blue-600", "text-white");
-        btnAuto.classList.remove("bg-slate-200", "text-slate-700");
-        btnMerch.classList.remove("bg-blue-600", "text-white");
-        btnMerch.classList.add("bg-slate-200", "text-slate-700");
+        qrImg.src = "data:image/png;base64," + QR_MERCHANT_B64;
+        document.getElementById("qrAmountTag").innerText = "लेवल चुनते ही ₹20/₹10 QR सक्रिय होगा";
       }
     }
 
@@ -1520,29 +1407,27 @@
       }
       const cfg = getSettings();
       const amt = selectedFee;
-      const note = encodeURIComponent(`GK Exam ${cfg.examYear || "2026-27"} Fee`);
       const payee = encodeURIComponent(cfg.payeeName || "JALAD PRINTERS");
       const pa = cfg.upiId || "jalad63675358@barodampay";
 
-      // Universal standard UPI URI
-      const upiUri = `upi://pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}`;
+      // If Bank of Baroda merchant VPA, append exact merchant parameters from physical QR
+      const isBarodaMerchant = pa.includes("barodampay");
+      const extraParams = isBarodaMerchant ? "&mode=02&orgid=159012&tn=UPI" : "&tn=" + encodeURIComponent("GK Exam Fee");
 
-      // Android specific Intent fallback
-      const androidIntent = `intent://pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}#Intent;scheme=upi;end;`;
+      const baseUpi = `pa=${pa}&pn=${payee}&am=${amt}&cu=INR${extraParams}`;
+      const upiUri = `upi://pay?${baseUpi}`;
+      const androidIntent = `intent://pay?${baseUpi}#Intent;scheme=upi;end;`;
 
       let targetUrl = upiUri;
 
       if (app === "phonepe") {
-        // PhonePe scheme
-        targetUrl = `phonepe://pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}`;
+        targetUrl = `phonepe://pay?${baseUpi}`;
       } else if (app === "gpay") {
-        // Google Pay scheme
-        targetUrl = `tez://upi/pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}`;
+        targetUrl = `tez://upi/pay?${baseUpi}`;
       } else if (app === "paytm") {
-        // Paytm scheme
-        targetUrl = `paytmmp://pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}`;
+        targetUrl = `paytmmp://pay?${baseUpi}`;
       } else if (app === "bhim") {
-        targetUrl = `upi://pay?pa=${pa}&pn=${payee}&am=${amt}&cu=INR&tn=${note}`;
+        targetUrl = `upi://pay?${baseUpi}`;
       }
 
       // Try launching app
@@ -1552,12 +1437,46 @@
         window.location.href = upiUri;
       }
 
-      // Fallback timeout
+      // Fallback intent for Android devices
       setTimeout(() => {
-        if (/Android/i.test(navigator.userAgent) && app === "universal") {
+        if (/Android/i.test(navigator.userAgent) && (app === "universal" || app === "phonepe")) {
           try { window.location.href = androidIntent; } catch(e) {}
         }
-      }, 600);
+      }, 500);
+    }
+
+    // DOWNLOAD QR IMAGE (FOR SCAN FROM GALLERY IN PHONEPE / GPAY)
+    function downloadQrImage() {
+      if (!selectedLevel || !selectedFee) {
+        alert("⚠️ कृपया पहले ऊपर दिए गए ड्रॉपडाउन से अपना परीक्षा स्तर (Level 1, 2 या 3) चुनें!");
+        const dd = document.getElementById("levelSelectDropdown");
+        if (dd) dd.focus();
+        return;
+      }
+      const qrImg = document.getElementById("mainQrImage");
+      if (!qrImg || !qrImg.src) return;
+      const a = document.createElement("a");
+      a.href = qrImg.src;
+      a.download = `JALAD_PRINTERS_GK_Exam_Fee_Rs${selectedFee}_QR.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      alert(`✅ QR कोड डाउनलोड हो गया है!\n\nअब PhonePe या Google Pay ऐप खोलें -> ऊपर QR Scanner आइकॉन दबाएं -> नीचे 'Gallery / Image' से यह QR कोड चुनें और सीधे ₹${selectedFee} का भुगतान करके रसीद का स्क्रीनशॉट यहाँ अपलोड करें।`);
+    }
+
+    // ENHANCED COPY UPI ID WITH DIRECT APP OPENING ASSISTANCE
+    function copyUPI() {
+      const upiId = document.getElementById("displayUpiId").value;
+      navigator.clipboard.writeText(upiId).then(() => {
+        const btnText = document.getElementById("copyBtnText");
+        if (btnText) {
+          btnText.innerText = "कॉपी हुआ!";
+          setTimeout(() => { btnText.innerText = "Copy"; }, 2500);
+        }
+        alert(`✅ आधिकारिक UPI ID कॉपी हो गया है:\n${upiId}\n\nअब अपने PhonePe / Google Pay / Paytm ऐप में 'To UPI ID' विकल्प में जाकर इसे पेस्ट करें और ₹${selectedFee || "20"} का भुगतान करें।`);
+      }).catch(() => {
+        prompt("UPI ID कॉपी करें:", upiId);
+      });
     }
 
     // COPY UPI ID
@@ -2424,7 +2343,21 @@ ${url}
       }
     }
 
-    // SAVE EXAM YEAR SETTING
+    // SAVE UPI SETTINGS (ENABLES ALTERNATIVE UPI ID TO AVOID BANK BLOCKS)
+    function saveUpiSettings() {
+      const upi = document.getElementById("adminUpiInput").value.trim();
+      const payee = document.getElementById("adminPayeeNameInput").value.trim();
+      if (!upi) { alert("कृपया सही UPI ID दर्ज करें!"); return; }
+      const cfg = getSettings();
+      cfg.upiId = upi;
+      if (payee) cfg.payeeName = payee;
+      saveSettings(cfg);
+      applySettings();
+      pushConfigToCloud(cfg);
+      alert(`✅ UPI ID सफलतापूर्वक अपडेट हुई:\nUPI ID: ${upi}\nप्राप्तकर्ता: ${cfg.payeeName}\n\nयह सेटिंग्स ऑनलाइन सुरक्षित हो गई हैं।`);
+    }
+
+        // SAVE EXAM YEAR SETTING
     function saveExamYearSetting() {
       const val = document.getElementById("adminExamYearInput").value.trim();
       if (!val) { alert("कृपया सही परीक्षा वर्ष दर्ज करें!"); return; }
