@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>सामान्य ज्ञान प्रतियोगिता 2026-27 | GK Examination Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- HTML2PDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- SheetJS (XLSX) CDN for Multi-Sheet Excel Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #pdfCard, #pdfCard * { visibility: visible; }
+      #pdfCard { position: absolute; left: 0; top: 0; width: 100%; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 antialiased pb-16">
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold text-2xl text-amber-300 shadow-inner">
+          <i data-lucide="award" class="w-7 h-7"></i>
+        </div>
+        <div class="text-center sm:text-left">
+          <h1 class="text-lg md:text-xl font-extrabold tracking-tight uppercase">सामान्य ज्ञान प्रतियोगिता (GK EXAM 2026-27)</h1>
+          <p class="text-xs text-blue-200">वागड़ चौरासी सामान्य ज्ञान परीक्षा ऑनलाइन आवेदन पोर्टल</p>
+        </div>
+      </div>
+      
+      <!-- Top Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('verifyTab')" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-md transition flex items-center gap-1.5">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>आवेदन जांचें (WhatsApp)</span>
+        </button>
+        <button type="button" onclick="openAdminModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 flex items-center gap-1.5 transition text-amber-300">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>एडमिन डैशबोर्ड</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar (Tabs) -->
+  <div class="max-w-3xl mx-auto px-4 mt-4 no-print">
+    <div class="flex bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200">
+      <button id="navApplyBtn" type="button" onclick="switchTab('applyTab')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm">
+        <i data-lucide="edit-3" class="w-4 h-4"></i>
+        <span>1. नया ऑनलाइन आवेदन</span>
+      </button>
+      <button id="navVerifyBtn" type="button" onclick="switchTab('verifyTab')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        <span>2. WhatsApp से सत्यापन / PDF रसीद</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-3xl mx-auto px-4 mt-5">
+
+    <!-- PORTAL CLOSED BANNER -->
+    <div id="portalClosedBanner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-6 md:p-8 text-center space-y-3 shadow-lg">
+      <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+        <i data-lucide="alert-octagon" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl md:text-2xl font-black text-rose-900">आवेदन प्रक्रिया समाप्त हो चुकी है (REGISTRATION CLOSED)</h2>
+      <p id="portalClosedMsg" class="text-xs md:text-sm text-rose-700 max-w-md mx-auto leading-relaxed">
+        निर्धारित अंतिम तिथि एवं समय समाप्त हो चुका है। अब नए आवेदन स्वीकार नहीं किए जा रहे हैं।
+      </p>
+      <div class="pt-2">
+        <button type="button" onclick="switchTab('verifyTab')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition inline-flex items-center gap-2">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>पूर्व भरे आवेदन की स्थिति देखें या PDF रसीद डाउनलोड करें</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: APPLY ONLINE (PAY FIRST -> FILL FORM)             -->
+    <!-- ======================================================== -->
+    <div id="applyTab" class="space-y-6">
+
+      <!-- STEP 1: PAYMENT LOCK SECTION -->
+      <div id="paymentLockSection" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+        
+        <div class="text-center max-w-md mx-auto space-y-2">
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> स्टेप 1: परीक्षा शुल्क भुगतान
+          </span>
+          <h2 class="text-xl md:text-2xl font-black text-slate-900">निर्धारित परीक्षा शुल्क: ₹10 मात्र</h2>
+          <p class="text-xs text-slate-600">
+            फॉर्म खोलने के लिए नीचे दिए गए डिजिटल QR कोड पर <strong class="text-blue-700 font-bold">₹10 का भुगतान करें</strong> और 12 अंकों का UTR नंबर दर्ज करें।
+          </p>
+          <div id="portalDeadlineNotice" class="text-[11px] font-bold text-amber-700 bg-amber-50 py-1 px-3 rounded-full inline-block border border-amber-200"></div>
+        </div>
+
+        <!-- 100% HD SCANNABLE QR CODE STAND -->
+        <div class="mt-6 p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-blue-50/40 border border-blue-200/80 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
+          
+          <div class="flex flex-col items-center justify-center text-center">
+            <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-900 shadow-xl flex flex-col items-center text-center w-56 relative group">
+              <div class="flex items-center justify-between w-full border-b border-slate-200 pb-1.5 mb-2 px-1">
+                <span class="text-[11px] font-black tracking-wider text-blue-900">BHIM</span>
+                <span class="text-[11px] font-black tracking-wider text-emerald-700">UPI ▶</span>
+              </div>
+
+              <div class="w-44 h-44 bg-white p-1 rounded-lg flex items-center justify-center">
+                <img id="mainQrImage" src="data:image/png;base64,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" alt="JALAD PRINTERS High Contrast Scannable QR" class="w-full h-full object-contain">
+              </div>
+
+              <div class="mt-2.5 pt-1.5 border-t border-slate-200 w-full">
+                <h4 class="text-xs font-black text-slate-900 tracking-tight">JALAD PRINTERS</h4>
+                <p class="text-[10px] font-mono text-slate-500 truncate select-all">jalad63675358@barodampay</p>
+              </div>
+
+              <div class="absolute -top-3 right-3 px-2.5 py-0.5 bg-emerald-600 text-white rounded-full text-[10px] font-extrabold shadow">
+                फीस: ₹10
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 mt-3 text-[11px]">
+              <button type="button" id="btnQrMerchant" onclick="switchQrStyle('merchant')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px] shadow-sm transition">
+                ✓ मर्चेंट QR
+              </button>
+              <button type="button" id="btnQr10" onclick="switchQrStyle('universal')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold text-[10px] hover:bg-slate-300 transition">
+                ₹10 ऑटो QR
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3 text-emerald-600 stroke-[3]"></i> 100% तुरंत स्कैन होगा
+            </p>
+          </div>
+
+          <div class="flex-1 w-full space-y-3.5">
+            <div>
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">आधिकारिक UPI ID:</span>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                <input type="text" id="displayUpiId" value="jalad63675358@barodampay" readonly class="bg-transparent text-xs sm:text-sm font-mono font-bold text-slate-800 flex-1 outline-none select-all">
+                <button type="button" onclick="copyUPI()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span id="copyBtnText">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="text-xs font-bold text-slate-600 block mb-1">मोबाइल से 1-क्लिक में ₹10 पे करें:</span>
+              <div class="grid grid-cols-2 gap-2">
+                <a id="intentPhonePe" href="upi://pay?pa=jalad63675358@barodampay&pn=JALAD%20PRINTERS&am=10&cu=INR" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                  <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> PhonePe / GPay
+                </a>
+                <a id="intentPaytm" href="upi://pay?pa=jalad63675358@barodampay&pn=JALAD%20PRINTERS&am=10&cu=INR" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Paytm / BHIM
+                </a>
+              </div>
+            </div>
+
+            <div class="p-3 bg-white rounded-xl border border-blue-200/80 text-xs text-slate-600 leading-relaxed">
+              💡 <strong>भुगतान प्रक्रिया:</strong> ₹10 पे करने के बाद आपको ऐप में <strong>12 अंकों का UPI Ref No / UTR</strong> दिखाई देगा, उसे नीचे दर्ज करें।
+            </div>
+          </div>
+        </div>
+
+        <!-- UTR Entry -->
+        <div class="mt-6 p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="inputUtr" class="text-xs font-bold text-amber-950 uppercase tracking-wider flex items-center gap-1">
+              <i data-lucide="key" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>12 अंकों का UPI Ref No. / UTR नंबर दर्ज करें:</span>
+            </label>
+            <span id="utrDigitCounter" class="text-[11px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
+              0 / 12 अंक
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="inputUtr" maxlength="12" placeholder="उदा. 432178945612"
+              oninput="handleUtrInput(this)"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-amber-300 focus:ring-2 focus:ring-amber-500 font-mono font-bold text-base tracking-widest text-slate-900 bg-white outline-none">
+            
+            <button type="button" onclick="verifyAndUnlockForm()"
+              class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="unlock" class="w-4 h-4"></i>
+              <span>सत्यापित करें एवं फॉर्म खोलें</span>
+            </button>
+          </div>
+
+          <p id="utrErrorMsg" class="hidden text-xs font-bold text-rose-600 flex items-center gap-1 pt-0.5">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+            <span id="utrErrorText">कृपया सही 12 अंकों का UTR नंबर डालें।</span>
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- STEP 2: UNLOCKED EXAM REGISTRATION FORM -->
+      <div id="examFormContainer" class="hidden space-y-6">
+        
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+              <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wide">शुल्क ₹10 सत्यापित (Verified)</span>
+              <p class="text-xs text-emerald-950 font-medium">
+                UTR: <strong id="verifiedUtrBadge" class="font-mono text-blue-700"></strong>
+              </p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold text-indigo-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-auto">
+            अनुमानित क्रमांक: <span id="autoGenAppNo" class="text-base text-blue-700">--</span>
+          </span>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+          <div class="border-b border-slate-100 pb-3 mb-6">
+            <h2 class="text-xl font-bold text-slate-900 uppercase">GK EXAMINATION 2026-27 - ONLINE REGISTRATION</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              NOTE: सभी जानकारी केवल <strong>अंग्रेजी के बड़े अक्षरों (CAPITAL LETTERS)</strong> में ही दर्ज होगी।
+            </p>
+          </div>
+
+          <form id="gkExamForm" onsubmit="handleFinalSubmit(event)" class="space-y-4">
+            
+            <!-- 1. SELECT LEVEL -->
+            <div class="p-3.5 bg-blue-50/60 rounded-2xl border border-blue-200">
+              <label class="block text-xs font-bold text-blue-950 uppercase tracking-wider mb-1" for="fieldLevel">
+                1. SELECT LEVEL (परीक्षा स्तर चुनें) <span class="text-rose-500">*</span>
+              </label>
+              <select id="fieldLevel" required onchange="handleLevelChange(this.value)"
+                class="w-full px-4 py-2.5 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                <option value="">-- CHOOSE LEVEL --</option>
+                <option value="LEVEL-1 (12th ABOVE)">LEVEL-1 (12th ABOVE) [क्रमांक: 1001 से]</option>
+                <option value="LEVEL-2 (CLASS 9-12)">LEVEL-2 (CLASS 9-12) [क्रमांक: 2001 से]</option>
+                <option value="LEVEL-3 (CLASS 5-8)">LEVEL-3 (CLASS 5-8) [क्रमांक: 3001 से]</option>
+              </select>
+              <div id="levelNumberingBadge" class="hidden text-[11px] font-bold text-blue-800 mt-2 flex items-center gap-1">
+                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                <span>आपका आवेदन क्रमांक: <strong id="allocatedAppNoPreview" class="text-sm font-mono text-indigo-700"></strong> होगा।</span>
+              </div>
+            </div>
+
+            <!-- 2. CANDIDATE'S NAME -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldName">
+                2. NAME (परीक्षार्थी का नाम) <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="fieldName" required placeholder="FULL NAME IN CAPITAL LETTERS"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+
+            <!-- 3. FATHER / HUSBAND NAME -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldFather">
+                3. FATHER / HUSBAND'S NAME <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="fieldFather" required placeholder="FATHER OR HUSBAND'S NAME IN CAPITAL"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+
+            <!-- 4. MOTHER'S NAME -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldMother">
+                4. MOTHER'S NAME <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="fieldMother" required placeholder="MOTHER'S NAME IN CAPITAL"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+
+            <!-- 5. DATE OF BIRTH -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldDob">
+                5. DATE OF BIRTH (जन्म तिथि) <span class="text-rose-500">*</span>
+              </label>
+              <input type="date" id="fieldDob" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-medium outline-none bg-white">
+            </div>
+
+            <!-- 6. CLASS -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldClass">
+                6. CLASS (कक्षा / शैक्षणिक योग्यता) <span class="text-rose-500">*</span>
+              </label>
+              <select id="fieldClass" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none bg-white uppercase">
+                <option value="">-- CHOOSE CLASS / QUALIFICATION --</option>
+                <option value="GRADUATION RUNNING">1. GRADUATION RUNNING</option>
+                <option value="GRADUATION COMPLETED">2. GRADUATION COMPLETED</option>
+                <option value="POST GRADUATION RUNNING">3. POST GRADUATION RUNNING</option>
+                <option value="POST GRADUATION COMPLETED">4. POST GRADUATION COMPLETED</option>
+                <option value="OTHERS">5. OTHERS</option>
+              </select>
+            </div>
+
+            <!-- 7. WHATSAPP NUMBER -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldWhatsapp">
+                7. WHATSAPP NO. (10 DIGITS) <span class="text-rose-500">*</span>
+              </label>
+              <input type="tel" id="fieldWhatsapp" required pattern="[0-9]{10}" maxlength="10" placeholder="10 DIGIT WHATSAPP NUMBER (EX. 9876543210)"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-mono font-bold outline-none">
+              <span class="text-[11px] text-slate-400 mt-1 block">इस नंबर से आप बाद में भी कभी भी अपना आवेदन सत्यापित कर सकेंगे।</span>
+            </div>
+
+            <!-- 8. SELECT TEHSIL -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldTehsil">
+                8. SELECT TEHSIL (तहसील का नाम) <span class="text-rose-500">*</span>
+              </label>
+              <select id="fieldTehsil" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                <option value="">-- SELECT TEHSIL --</option>
+                <option value="GALIYAKOT">1. GALIYAKOT</option>
+                <option value="SAGWARA">2. SAGWARA</option>
+                <option value="CHIKHALI">3. CHIKHALI</option>
+                <option value="SIMALWARA">4. SIMALWARA</option>
+                <option value="DUNGARPUR">5. DUNGARPUR</option>
+              </select>
+            </div>
+
+            <!-- 9. SELECT VILLAGE -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldVillage">
+                9. SELECT VILLAGE (गाँव का नाम) <span class="text-rose-500">*</span>
+              </label>
+              <select id="fieldVillage" required
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                <option value="">-- SELECT VILLAGE --</option>
+                <option value="AMBADA">1. AMBADA</option>
+                <option value="CHDOLI">2. CHDOLI</option>
+                <option value="CHIKHALI">3. CHIKHALI</option>
+                <option value="CHITRI">4. CHITRI</option>
+                <option value="DARIYATI">5. DARIYATI</option>
+                <option value="DHAMBOLA">6. DHAMBOLA</option>
+                <option value="DUNGARPUR">7. DUNGARPUR</option>
+                <option value="GALIYAKOT">8. GALIYAKOT</option>
+                <option value="GARIYATA">9. GARIYATA</option>
+                <option value="GHATA KA GAON">10. GHATA KA GAON</option>
+                <option value="GHUVED">11. GHUVED</option>
+                <option value="JHOSAVA">12. JHOSAVA</option>
+                <option value="KARAVADA">13. KARAVADA</option>
+                <option value="KHUMANPUR">14. KHUMANPUR</option>
+                <option value="KUNWA">15. KUNWA</option>
+                <option value="NEGALA">16. NEGALA</option>
+                <option value="NOLIYAWARA">17. NOLIYAWARA</option>
+                <option value="P. C. SAGWARA">18. P. C. SAGWARA</option>
+                <option value="PEETH">19. PEETH</option>
+                <option value="RAJPUR">20. RAJPUR</option>
+                <option value="RAMSAUR">21. RAMSAUR</option>
+                <option value="RATADIYA">22. RATADIYA</option>
+                <option value="SAKODARA">23. SAKODARA</option>
+                <option value="SEMALIYA">24. SEMALIYA</option>
+                <option value="SILOHI">25. SILOHI</option>
+                <option value="TAMBOLIYA">26. TAMBOLIYA</option>
+                <option value="UBALI">27. UBALI</option>
+                <option value="BODAMALI">28. BODAMALI</option>
+                <option value="BANSIYA">29. BANSIYA</option>
+                <option value="PATANPUR">30. PATANPUR</option>
+              </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4">
+              <button type="submit" id="btnSubmitForm"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-bold text-base shadow-lg shadow-indigo-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                <i data-lucide="file-check" class="w-5 h-5"></i>
+                <span id="btnSubmitText">आवेदन सबमिट करें एवं PDF रसीद प्राप्त करें</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: VERIFY BY WHATSAPP NO. & DOWNLOAD PDF             -->
+    <!-- ======================================================== -->
+    <div id="verifyTab" class="hidden space-y-6">
+      
+      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+        <div class="text-center max-w-md mx-auto space-y-2">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+            <i data-lucide="search" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">आवेदन सत्यापन एवं PDF रसीद खोजें</h2>
+          <p class="text-xs text-slate-500">
+            अपना पंजीकृत 10 अंकों का व्हाट्सएप मोबाइल नंबर दर्ज करें और अपना आवेदन विवरण व PDF रसीद डाउनलोड करें।
+          </p>
+        </div>
+
+        <div class="mt-6 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
+          <input type="tel" id="searchWhatsappInput" maxlength="10" placeholder="10 अंकों का व्हाट्सएप नंबर डालें"
+            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm font-medium outline-none">
+          <button type="button" onclick="searchApplicationByWhatsapp()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>सत्यापित करें (Search)</span>
+          </button>
+        </div>
+
+        <div id="searchResultBox" class="hidden mt-6 pt-5 border-t border-slate-100 space-y-4"></div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================== -->
+    <!-- SLIP / PDF TEMPLATE (AUTO GENERATED & DOWNLOADABLE)      -->
+    <!-- ======================================================== -->
+    <div id="pdfWrapper" class="hidden mt-8 space-y-4">
+      
+      <div class="flex flex-col sm:flex-row gap-2 no-print">
+        <button type="button" onclick="downloadSlipPDF()"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>📥 PDF रसीद डाउनलोड करें (Download PDF)</span>
+        </button>
+        <button type="button" onclick="window.print()"
+          class="py-3 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>प्रिंट करें (Print)</span>
+        </button>
+      </div>
+
+      <!-- THE PRINTABLE SLIP / PDF CARD -->
+      <div id="pdfCard" class="bg-white p-6 sm:p-8 rounded-2xl border-2 border-slate-800 shadow-xl space-y-5 text-slate-900">
+        
+        <div class="border-b-2 border-slate-800 pb-3 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-700">वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">GK EXAMINATION 2026-27</h2>
+            <p class="text-xs text-slate-600">ऑनलाइन आवेदन एवं शुल्क पावती (Registration Confirmation Slip)</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">आवेदन क्रमांक</span>
+            <span id="slipAppNo" class="text-lg sm:text-2xl font-mono font-black text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-300">
+          <div><strong class="text-slate-500">परीक्षार्थी का नाम:</strong> <span id="slipName" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">परीक्षा स्तर (Level):</strong> <span id="slipLevel" class="font-bold text-indigo-700 uppercase"></span></div>
+          <div><strong class="text-slate-500">पिता/पति का नाम:</strong> <span id="slipFather" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">कक्षा / योग्यता (Class):</strong> <span id="slipClass" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">माता का नाम:</strong> <span id="slipMother" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">जन्म तिथि:</strong> <span id="slipDob" class="font-bold text-slate-900"></span></div>
+          <div><strong class="text-slate-500">गाँव (Village):</strong> <span id="slipVillage" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">तहसील (Tehsil):</strong> <span id="slipTehsil" class="font-bold text-slate-900 uppercase"></span></div>
+          <div class="col-span-2"><strong class="text-slate-500">व्हाट्सएप मोबाइल नंबर:</strong> <span id="slipWhatsapp" class="font-bold text-slate-900 font-mono"></span></div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-[11px] font-bold text-emerald-800 uppercase block">परीक्षा शुल्क विवरण:</span>
+            <p class="text-base font-black text-emerald-700">₹10.00 (सफल - Fees Paid)</p>
+            <p class="text-[11px] text-slate-600">भुगतान प्राप्तकर्ता: <strong>JALAD PRINTERS</strong></p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold text-slate-500 uppercase block">UPI Ref / UTR No:</span>
+            <span id="slipUtr" class="text-xs sm:text-sm font-mono font-bold text-blue-800 bg-white px-2 py-0.5 rounded border border-emerald-200"></span>
+            <p class="text-[10px] text-slate-400 mt-0.5">दिनांक: <span id="slipDate"></span></p>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-between text-[11px] text-slate-500">
+          <div>
+            <p>✓ यह कंप्यूटर जनित वैध पावती है। किसी हस्ताक्षर की आवश्यकता नहीं है।</p>
+            <p>✓ परीक्षा तिथि एवं प्रवेश पत्र की सूचना व्हाट्सएप पर भेजी जाएगी।</p>
+          </div>
+          <div class="text-right font-bold text-emerald-700 border-2 border-emerald-600 px-3 py-1 rounded-lg">
+            VERIFIED & PAID
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- ======================================================== -->
+  <!-- ADMIN MODAL & ADVANCED DASHBOARD (PASSWORD: Nagji@012)    -->
+  <!-- ======================================================== -->
+  <div id="adminModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+      
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2 text-indigo-800 font-extrabold text-base">
+          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i>
+          <span>एडमिन प्रबंधन डैशबोर्ड (Admin Portal)</span>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Password Verification View -->
+      <div id="adminLoginView" class="space-y-3 py-4">
+        <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          🔒 यह एक सुरक्षित प्रशासनिक क्षेत्र है। कृपया एडमिन पासवर्ड दर्ज करें।
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">एडमिन पासवर्ड डालें:</label>
+          <input type="password" id="adminPassInput" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <button type="button" onclick="checkAdminPassword()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow transition">
+          डैशबोर्ड में प्रवेश करें
+        </button>
+      </div>
+
+      <!-- Full Admin Dashboard View (Shows after password Nagji@012) -->
+      <div id="adminDashboardView" class="hidden space-y-6">
+
+        <!-- 1. STATS CARDS: LEVEL-WISE BREAKDOWN -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-600"></i>
+            <span>1. स्तरवार कुल आवेदन सारांश (Level-wise Statistics)</span>
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl text-center">
+              <span class="text-[10px] font-bold text-indigo-800 uppercase block">कुल आवेदन</span>
+              <span id="statTotal" class="text-2xl font-black text-indigo-700">0</span>
+            </div>
+            <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl text-center">
+              <span class="text-[10px] font-bold text-blue-800 uppercase block">LEVEL-1 (1001+)</span>
+              <span id="statL1" class="text-2xl font-black text-blue-700">0</span>
+              <span class="text-[9px] text-blue-500 block">12th Above</span>
+            </div>
+            <div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl text-center">
+              <span class="text-[10px] font-bold text-teal-800 uppercase block">LEVEL-2 (2001+)</span>
+              <span id="statL2" class="text-2xl font-black text-teal-700">0</span>
+              <span class="text-[9px] text-teal-500 block">Class 9-12</span>
+            </div>
+            <div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl text-center">
+              <span class="text-[10px] font-bold text-purple-800 uppercase block">LEVEL-3 (3001+)</span>
+              <span id="statL3" class="text-2xl font-black text-purple-700">0</span>
+              <span class="text-[9px] text-purple-500 block">Class 5-8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. EXCEL & GOOGLE SHEET EXPORTS (MULTI-SHEET EXCEL DOWNLOAD) -->
+        <div class="p-4 bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
+              <span>2. अलग-अलग शीट्स वाली Excel फाइल व Google Sheet</span>
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">3 Tabs (Level 1, 2, 3)</span>
+          </div>
+
+          <!-- PRIMARY 1-CLICK MULTI-SHEET EXCEL DOWNLOAD BUTTON -->
+          <button type="button" onclick="exportToExcelMultiSheet()"
+            class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>📥 3 अलग-अलग शीट वाली Excel (.xlsx) फ़ाइल डाउनलोड करें</span>
+          </button>
+          <p class="text-[10px] text-emerald-800 text-center font-medium">
+            (यह बटन तुरंत एक एक्सेल फ़ाइल डाउनलोड करेगा जिसमें नीचे 3 अलग-अलग टैब होंगे: <strong>Level-1</strong>, <strong>Level-2</strong>, और <strong>Level-3</strong>)
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-emerald-200">
+            <a href="https://docs.google.com/spreadsheets/d/1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY/edit" target="_blank"
+              class="py-2 px-3 bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Google Sheet खोलें</span>
+            </a>
+            <button type="button" onclick="generateAllApplicantsPdf()"
+              class="py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>सभी डेटा की PDF रिपोर्ट</span>
+            </button>
+          </div>
+
+          <!-- GOOGLE APPS SCRIPT WEB APP INTEGRATION (FOR LIVE CLOUD SYNC) -->
+          <div class="mt-2 pt-2 border-t border-emerald-200/80 space-y-1.5">
+            <label class="block text-[11px] font-bold text-emerald-950">
+              🔗 Google Apps Script Webhook URL (लाइव गूगल शीट सिंक के लिए):
+            </label>
+            <div class="flex gap-2">
+              <input type="url" id="adminWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 px-3 py-1.5 rounded-lg border border-emerald-300 font-mono text-xs bg-white outline-none">
+              <button type="button" onclick="saveWebhookUrl()" class="px-3 py-1.5 bg-emerald-800 text-white rounded-lg text-xs font-bold shadow">
+                Save
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-500">
+              💡 अगर आपने Apps Script लगाया है, तो उसका URL यहाँ पेस्ट करें। इससे हर सबमिशन पर आपकी ऑनलाइन Google Sheet की तीनों शीट्स में भी डेटा तुरंत जाएगा।
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. FORM DEADLINE & AUTOMATIC CLOSE CONTROLS -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+              <span>3. आवेदन अंतिम तिथि व समय (Auto-Close Deadline)</span>
+            </h3>
+            <span id="deadlineStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">सक्रिय (OPEN)</span>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">अंतिम तिथि व समय सेट करें:</label>
+              <input type="datetime-local" id="adminDeadlineInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none bg-white">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" onclick="saveDeadlineSettings()" class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition">
+                तिथि सेव करें
+              </button>
+              <button type="button" id="btnToggleManualClose" onclick="toggleManualClose()" class="py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition">
+                फॉर्म तुरंत बंद करें
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. VILLAGE-WISE STATISTICS -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
+            <span>4. गाँव अनुसार प्राप्त आवेदन (Village-wise Breakdown)</span>
+          </h3>
+          <div id="villageStatsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 rounded-xl bg-slate-50 text-xs"></div>
+        </div>
+
+        <!-- 5. ZERO APPLICATIONS VILLAGES HIGHLIGHT -->
+        <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+              <span>जिन गाँवों से अभी तक कोई आवेदन नहीं आया (0 Applications):</span>
+            </h4>
+            <span id="zeroVillageCount" class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">0 गाँव</span>
+          </div>
+          <div id="zeroVillagesList" class="flex flex-wrap gap-1.5 pt-1 max-h-32 overflow-y-auto"></div>
+        </div>
+
+        <!-- 6. RECENT APPLICANTS TABLE -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+            <span>6. हाल ही में पंजीकृत आवेदन (Recent Applications)</span>
+          </h3>
+          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-52 bg-white">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200 font-bold sticky top-0">
+                <tr>
+                  <th class="p-2">क्रमांक</th>
+                  <th class="p-2">स्तर</th>
+                  <th class="p-2">नाम</th>
+                  <th class="p-2">पिता</th>
+                  <th class="p-2">गाँव</th>
+                  <th class="p-2">व्हाट्सएप</th>
+                  <th class="p-2">UTR</th>
+                </tr>
+              </thead>
+              <tbody id="adminApplicantsTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 7. QR & UPI SETTINGS -->
+        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4 text-blue-600"></i>
+            <span>7. UPI ID एवं प्राप्तकर्ता सेटिंग्स</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">UPI ID:</label>
+              <input type="text" id="adminUpiInput" placeholder="jalad63675358@barodampay" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Payee Name:</label>
+              <input type="text" id="adminPayeeInput" placeholder="JALAD PRINTERS" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
+            </div>
+          </div>
+          <button type="button" onclick="saveAdminUpiSettings()" class="py-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow transition">
+            सेव करें
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- HIDDEN PRINT CONTAINER FOR ALL APPLICANTS REPORT PDF -->
+  <div id="allApplicantsReportCard" class="hidden p-6 bg-white text-slate-900">
+    <div class="border-b-2 border-slate-800 pb-3 mb-4 text-center">
+      <h2 class="text-xl font-black uppercase">वागड़ चौरासी सामान्य ज्ञान परीक्षा 2026-27</h2>
+      <p class="text-xs font-bold text-slate-600">समस्त पंजीकृत परीक्षार्थियों की सूची (All Registered Applicants Report)</p>
+      <p class="text-[10px] text-slate-400 mt-1">दिनांक: <span id="reportPrintDate"></span></p>
+    </div>
+    <table class="w-full text-left text-xs border border-slate-300">
+      <thead class="bg-slate-100 font-bold border-b border-slate-300">
+        <tr>
+          <th class="p-1.5 border">क्र.सं.</th>
+          <th class="p-1.5 border">आवेदन क्रमांक</th>
+          <th class="p-1.5 border">स्तर (Level)</th>
+          <th class="p-1.5 border">परीक्षार्थी का नाम</th>
+          <th class="p-1.5 border">पिता/पति का नाम</th>
+          <th class="p-1.5 border">कक्षा</th>
+          <th class="p-1.5 border">गाँव (Village)</th>
+          <th class="p-1.5 border">व्हाट्सएप नं.</th>
+          <th class="p-1.5 border">UTR नंबर</th>
+        </tr>
+      </thead>
+      <tbody id="reportTableBody"></tbody>
+    </table>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT LOGIC                                         -->
+  <!-- ======================================================== -->
+  <script>
+    lucide.createIcons();
+
+    const ALL_30_VILLAGES = [
+      "AMBADA", "CHDOLI", "CHIKHALI", "CHITRI", "DARIYATI",
+      "DHAMBOLA", "DUNGARPUR", "GALIYAKOT", "GARIYATA", "GHATA KA GAON",
+      "GHUVED", "JHOSAVA", "KARAVADA", "KHUMANPUR", "KUNWA",
+      "NEGALA", "NOLIYAWARA", "P. C. SAGWARA", "PEETH", "RAJPUR",
+      "RAMSAUR", "RATADIYA", "SAKODARA", "SEMALIYA", "SILOHI",
+      "TAMBOLIYA", "UBALI", "BODAMALI", "BANSIYA", "PATANPUR"
+    ];
+
+    const QR_MERCHANT_IMG = "data:image/png;base64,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";
+    const QR_10_IMG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAa4AAAGuAQAAAADgjt83AAADUElEQVR4nO1cQW7jMAwcyQb26PygT3F/0Df1Z/ZT+oAAzrGAAy5IkZYSX5qsswutyEPhyCYKyQNyOKIcCE/YNT7jBbjbznxJduZLsjNfkp35ktS5JCCi1a4HKvPPSCtoSmMd0VR6VDG36G6HooTEFBGAImJYgXHRn3LXHnaUNImSyXAAgQUtEkvYlk7/TAwaRo6jpN7XHQ9z6wjz2wr6DD3D4jtgPr3uv/3E3O0fL0m/Gxk4z3z1CCMBgUcCcA23FbO/t521w0vWkpJIVGEKm55zXtK6WxB7l2uDCk3Dd6DPk1wxVC7yUF/b3B62+LjL/+4GurdF6KreSBRWQFOa1zhtZpylI80zg8QSSTYKGquJGT6OkpYzzhtD5etXUtD03iWEDBC5Cu8yVtXcHrb4uEsj2uuYRRNIyBDZVWmtqiQMlaSmeMZpVaHvtJ4ZLQEZL5GxTW7zjNN0LKEiZFAaKyischWLL85e21PVOsLMbGOcQEHoB48J/8D8wWK9cZUwJupSx9yiux1f41DSzRaLILJFLJXNdENhPZY0h0mYSmLbe1MWYNk47QhejL2mfFTF3KK7Hb0n3NGdOE9KRGh3w1HSKC/BcA7g7T3MHwDhcuLtvStzk8AB5QT+ud2oY27R3Q7NOEibehv9SL1HEkas96iQVDyWtIZJ5O2aTTJDwV4TJcm9jfqzirlFdzu+cwCJjQy3qpqElkKK9RqnYV6Ca5+IyLhcIaIJ5o9zn0rf+XTmZ0VDScpJFXOL7vayGkfMpBJNRZsU67ykaYV+0a4SFDzWuEoGiOslTbNXWD2DdCWySCp0bC9QH3Ze0nqv2iKHLEpE5KakfNzCa5y2ecmQr7Tk0YcsyPg+TuWvO/55xqHtwJbqsaqlGTnxLiS03oUE7XYV29pNjLBsR4lde636dcfn3HDbG4/cKpBb6rV/zQRY5yUtxxJoecMmDMUyjh3Pyf1rrtC3frZvsHaTLNiblpY9qphbdLdXfXOArfy+QFba5GHvQmoRk7hByVokFuurLzeGXXut/HXHo75fQvfdi+VBct/Hqft1x2O+hUT51FYiJ/f7fl7joPUaZ9Wx7ZywZpw85jVOi27Bv/da5XuL7nZvviQ78yXZmS/Jzv7ukvwGJdDo6f8fWmwAAAAASUVORK5CYII=";
+
+    const DEFAULT_CONFIG = {
+      upiId: "jalad63675358@barodampay",
+      payeeName: "JALAD PRINTERS",
+      customQrUrl: "",
+      feeAmount: 10,
+      activeQrType: "merchant",
+      deadline: "",
+      isManuallyClosed: false,
+      webhookUrl: ""
+    };
+
+    function getSettings() {
+      const saved = localStorage.getItem("gk_exam_config");
+      return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
+    }
+
+    function checkPortalStatus() {
+      const config = getSettings();
+      const banner = document.getElementById("portalClosedBanner");
+      const lockSection = document.getElementById("paymentLockSection");
+      const notice = document.getElementById("portalDeadlineNotice");
+
+      let isClosed = false;
+      let reason = "";
+
+      if (config.isManuallyClosed) {
+        isClosed = true;
+        reason = "प्रशासन द्वारा आवेदन प्रक्रिया अस्थायी रूप से बंद कर दी गई है।";
+      } else if (config.deadline) {
+        const deadlineDate = new Date(config.deadline);
+        const now = new Date();
+        if (now > deadlineDate) {
+          isClosed = true;
+          reason = `अंतिम तिथि (${deadlineDate.toLocaleString('en-IN')}) समाप्त हो चुकी है।`;
+        } else {
+          notice.innerText = `⏳ अंतिम तिथि: ${deadlineDate.toLocaleString('en-IN')}`;
+        }
+      } else {
+        notice.innerText = "⏳ अंतिम तिथि: शीघ्र घोषित होगी";
+      }
+
+      if (isClosed) {
+        banner.classList.remove("hidden");
+        lockSection.classList.add("hidden");
+        document.getElementById("portalClosedMsg").innerText = reason;
+      } else {
+        banner.classList.add("hidden");
+        if (document.getElementById("examFormContainer").classList.contains("hidden")) {
+          lockSection.classList.remove("hidden");
+        }
+      }
+    }
+
+    function applySettings() {
+      const config = getSettings();
+      document.getElementById("displayUpiId").value = config.upiId;
+
+      const intent = `upi://pay?pa=${config.upiId}&pn=${encodeURIComponent(config.payeeName)}&am=10&cu=INR`;
+      document.getElementById("intentPhonePe").href = intent;
+      document.getElementById("intentPaytm").href = intent;
+
+      const qrImg = document.getElementById("mainQrImage");
+      if (config.customQrUrl && config.customQrUrl.trim() !== "") {
+        qrImg.src = config.customQrUrl;
+      } else {
+        qrImg.src = (config.activeQrType === "universal") ? QR_10_IMG : QR_MERCHANT_IMG;
+      }
+
+      checkPortalStatus();
+    }
+
+    function switchQrStyle(type) {
+      const config = getSettings();
+      config.activeQrType = type;
+      localStorage.setItem("gk_exam_config", JSON.stringify(config));
+
+      const btnM = document.getElementById("btnQrMerchant");
+      const btnU = document.getElementById("btnQr10");
+
+      if (type === 'universal') {
+        btnU.classList.add("bg-blue-600", "text-white");
+        btnU.classList.remove("bg-slate-200", "text-slate-700");
+        btnM.classList.remove("bg-blue-600", "text-white");
+        btnM.classList.add("bg-slate-200", "text-slate-700");
+        btnU.innerText = "✓ ₹10 ऑटो QR";
+        btnM.innerText = "मर्चेंट QR";
+      } else {
+        btnM.classList.add("bg-blue-600", "text-white");
+        btnM.classList.remove("bg-slate-200", "text-slate-700");
+        btnU.classList.remove("bg-blue-600", "text-white");
+        btnU.classList.add("bg-slate-200", "text-slate-700");
+        btnM.innerText = "✓ मर्चेंट QR";
+        btnU.innerText = "₹10 ऑटो QR";
+      }
+      applySettings();
+    }
+
+    function copyUPI() {
+      const text = document.getElementById("displayUpiId").value;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtnText");
+        btn.innerText = "Copied!";
+        setTimeout(() => { btn.innerText = "Copy"; }, 2000);
+      });
+    }
+
+    function switchTab(tabId) {
+      if (tabId === 'applyTab') {
+        document.getElementById('applyTab').classList.remove('hidden');
+        document.getElementById('verifyTab').classList.add('hidden');
+        document.getElementById('navApplyBtn').classList.add('bg-indigo-600', 'text-white');
+        document.getElementById('navApplyBtn').classList.remove('text-slate-600');
+        document.getElementById('navVerifyBtn').classList.remove('bg-indigo-600', 'text-white');
+        document.getElementById('navVerifyBtn').classList.add('text-slate-600');
+        checkPortalStatus();
+      } else {
+        document.getElementById('applyTab').classList.add('hidden');
+        document.getElementById('verifyTab').classList.remove('hidden');
+        document.getElementById('navVerifyBtn').classList.add('bg-indigo-600', 'text-white');
+        document.getElementById('navVerifyBtn').classList.remove('text-slate-600');
+        document.getElementById('navApplyBtn').classList.remove('bg-indigo-600', 'text-white');
+        document.getElementById('navApplyBtn').classList.add('text-slate-600');
+      }
+    }
+
+    function getNextAppNumber(level) {
+      let key = "gk_seq_l1";
+      let start = 1001;
+
+      if (level.includes("LEVEL-2")) {
+        key = "gk_seq_l2";
+        start = 2001;
+      } else if (level.includes("LEVEL-3")) {
+        key = "gk_seq_l3";
+        start = 3001;
+      }
+
+      const current = parseInt(localStorage.getItem(key) || (start - 1).toString(), 10);
+      return current + 1;
+    }
+
+    function incrementAppNumber(level) {
+      let key = "gk_seq_l1";
+      let start = 1001;
+
+      if (level.includes("LEVEL-2")) {
+        key = "gk_seq_l2";
+        start = 2001;
+      } else if (level.includes("LEVEL-3")) {
+        key = "gk_seq_l3";
+        start = 3001;
+      }
+
+      const nextVal = getNextAppNumber(level);
+      localStorage.setItem(key, nextVal.toString());
+      return nextVal;
+    }
+
+    function handleLevelChange(level) {
+      const classSelect = document.getElementById('fieldClass');
+      const badge = document.getElementById('levelNumberingBadge');
+      const previewSpan = document.getElementById('allocatedAppNoPreview');
+      const autoGenAppSpan = document.getElementById('autoGenAppNo');
+
+      classSelect.innerHTML = '';
+
+      if (!level) {
+        badge.classList.add("hidden");
+        classSelect.add(new Option('-- CHOOSE CLASS / QUALIFICATION --', ''));
+        autoGenAppSpan.innerText = "--";
+        return;
+      }
+
+      const predictedNo = getNextAppNumber(level);
+      previewSpan.innerText = predictedNo;
+      autoGenAppSpan.innerText = predictedNo;
+      badge.classList.remove("hidden");
+
+      if (level.includes('LEVEL-1')) {
+        const opts = [
+          'GRADUATION RUNNING',
+          'GRADUATION COMPLETED',
+          'POST GRADUATION RUNNING',
+          'POST GRADUATION COMPLETED',
+          'OTHERS'
+        ];
+        opts.forEach(o => classSelect.add(new Option(o, o)));
+      } else if (level.includes('LEVEL-2')) {
+        const opts = ['CLASS 9', 'CLASS 10', 'CLASS 11', 'CLASS 12'];
+        opts.forEach(o => classSelect.add(new Option(o, o)));
+      } else if (level.includes('LEVEL-3')) {
+        const opts = ['CLASS 5', 'CLASS 6', 'CLASS 7', 'CLASS 8'];
+        opts.forEach(o => classSelect.add(new Option(o, o)));
+      }
+    }
+
+    function handleUtrInput(input) {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      const len = input.value.length;
+      document.getElementById("utrDigitCounter").innerText = `${len} / 12 अंक`;
+      if (len === 12) {
+        document.getElementById("utrErrorMsg").classList.add("hidden");
+      }
+    }
+
+    function verifyAndUnlockForm() {
+      const utr = document.getElementById("inputUtr").value.trim();
+      const errBox = document.getElementById("utrErrorMsg");
+      const errText = document.getElementById("utrErrorText");
+
+      if (utr.length !== 12) {
+        errBox.classList.remove("hidden");
+        errText.innerText = "⚠️ कृपया 12 अंकों का वैध UTR नंबर दर्ज करें!";
+        return;
+      }
+
+      const used = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
+      if (used.includes(utr)) {
+        errBox.classList.remove("hidden");
+        errText.innerText = "❌ यह UTR पहले ही उपयोग हो चुका है! कृपया नया UTR दर्ज करें।";
+        return;
+      }
+
+      used.push(utr);
+      localStorage.setItem("gk_used_utrs", JSON.stringify(used));
+
+      document.getElementById("verifiedUtrBadge").innerText = utr;
+      document.getElementById("paymentLockSection").classList.add("hidden");
+      document.getElementById("examFormContainer").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // SUBMIT & SYNC
+    async function handleFinalSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitForm");
+      const btnText = document.getElementById("btnSubmitText");
+      btn.disabled = true;
+      btnText.innerText = "सबमिट हो रहा है एवं PDF तैयार हो रही है...";
+
+      const level = document.getElementById("fieldLevel").value.trim().toUpperCase();
+      const finalAppNo = incrementAppNumber(level);
+      const utr = document.getElementById("verifiedUtrBadge").innerText;
+
+      const name = document.getElementById("fieldName").value.trim().toUpperCase();
+      const father = document.getElementById("fieldFather").value.trim().toUpperCase();
+      const mother = document.getElementById("fieldMother").value.trim().toUpperCase();
+      const dob = document.getElementById("fieldDob").value;
+      const studentClass = document.getElementById("fieldClass").value.trim().toUpperCase();
+      const whatsapp = document.getElementById("fieldWhatsapp").value.trim();
+      const tehsil = document.getElementById("fieldTehsil").value.trim().toUpperCase();
+      const village = document.getElementById("fieldVillage").value.trim().toUpperCase();
+      const dateStr = new Date().toLocaleDateString('en-IN');
+
+      const appData = {
+        appNo: finalAppNo.toString(),
+        utr,
+        level,
+        name,
+        father,
+        mother,
+        dob,
+        studentClass,
+        whatsapp,
+        tehsil,
+        village,
+        dateStr
+      };
+
+      // 1. Save to local storage
+      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      allApps.push(appData);
+      localStorage.setItem("gk_all_applications", JSON.stringify(allApps));
+
+      // 2. Send to Google Apps Script Webhook (If configured for 3-sheet live sync)
+      const config = getSettings();
+      if (config.webhookUrl && config.webhookUrl.trim() !== "") {
+        try {
+          await fetch(config.webhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(appData)
+          });
+        } catch (err) {
+          console.log("Apps Script webhook ping:", err);
+        }
+      }
+
+      // 3. Fallback: Post to Google Form response
+      const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf2cQOk-R06nBWrEjYSSdzCHMh7XsCr7KqYYuD3bFWKZMqkHA/formResponse";
+      const formData = new FormData();
+      formData.append("entry.546417945", name);
+      formData.append("entry.611226837", "FATHER");
+      formData.append("entry.611021960", father);
+      formData.append("entry.1394886256", mother);
+      formData.append("entry.1433807135", dob);
+      formData.append("entry.294033025", "MALE");
+      formData.append("entry.1144148540", level.includes("LEVEL-1") ? "12 से ऊपर" : (level.includes("LEVEL-2") ? "9 -12" : "Class 5-8"));
+      formData.append("entry.543696176", whatsapp);
+      formData.append("entry.2000645605", village);
+
+      try {
+        await fetch(GOOGLE_FORM_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: formData
+        });
+      } catch (err) {
+        console.log("Sheet post:", err);
+      }
+
+      // Populate Slip
+      renderSlip(appData);
+
+      // Show PDF Slip
+      document.getElementById("examFormContainer").classList.add("hidden");
+      document.getElementById("pdfWrapper").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Auto trigger PDF Download
+      setTimeout(() => {
+        downloadSlipPDF();
+      }, 500);
+    }
+
+    function renderSlip(data) {
+      document.getElementById("slipAppNo").innerText = data.appNo;
+      document.getElementById("slipName").innerText = data.name;
+      document.getElementById("slipLevel").innerText = data.level;
+      document.getElementById("slipFather").innerText = data.father;
+      document.getElementById("slipClass").innerText = data.studentClass;
+      document.getElementById("slipMother").innerText = data.mother;
+      document.getElementById("slipDob").innerText = data.dob;
+      document.getElementById("slipVillage").innerText = data.village;
+      document.getElementById("slipTehsil").innerText = data.tehsil;
+      document.getElementById("slipWhatsapp").innerText = data.whatsapp;
+      document.getElementById("slipUtr").innerText = data.utr;
+      document.getElementById("slipDate").innerText = data.dateStr;
+    }
+
+    function downloadSlipPDF() {
+      const element = document.getElementById("pdfCard");
+      const appNo = document.getElementById("slipAppNo").innerText || "Receipt";
+      const opt = {
+        margin:       [10, 10, 10, 10],
+        filename:     `GK_Exam_Slip_${appNo}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function searchApplicationByWhatsapp() {
+      const query = document.getElementById("searchWhatsappInput").value.trim();
+      const resBox = document.getElementById("searchResultBox");
+
+      if (query.length !== 10) {
+        alert("कृपया सही 10 अंकों का व्हाट्सएप नंबर दर्ज करें!");
+        return;
+      }
+
+      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      const matched = allApps.filter(a => a.whatsapp === query);
+
+      resBox.classList.remove("hidden");
+      resBox.innerHTML = "";
+
+      if (matched.length === 0) {
+        resBox.innerHTML = `
+          <div class="p-4 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-2 border border-rose-200">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>इस व्हाट्सएप नंबर (${query}) से कोई आवेदन नहीं मिला। कृपया नंबर जांचें या नया आवेदन करें।</span>
+          </div>
+        `;
+      } else {
+        let html = `<h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">मिले आवेदन (${matched.length}):</h3><div class="space-y-3">`;
+        matched.forEach((app) => {
+          html += `
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-sm font-mono font-black text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">क्रमांक: ${app.appNo}</span>
+                <p class="text-sm font-bold text-slate-800 uppercase mt-1">${app.name} (पिता: ${app.father})</p>
+                <p class="text-xs text-slate-500 uppercase">${app.level} | ${app.studentClass} | गाँव: ${app.village}</p>
+                <p class="text-xs text-emerald-700 font-bold mt-1">✓ फीस ₹10 PAID (UTR: ${app.utr})</p>
+              </div>
+              <button type="button" onclick='loadAndDownloadExistingSlip(${JSON.stringify(app)})' class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>PDF रसीद डाउनलोड करें</span>
+              </button>
+            </div>
+          `;
+        });
+        html += `</div>`;
+        resBox.innerHTML = html;
+      }
+      lucide.createIcons();
+    }
+
+    function loadAndDownloadExistingSlip(appData) {
+      renderSlip(appData);
+      document.getElementById('applyTab').classList.add('hidden');
+      document.getElementById('verifyTab').classList.add('hidden');
+      document.getElementById('pdfWrapper').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        downloadSlipPDF();
+      }, 400);
+    }
+
+    // ==========================================
+    // EXPORT TO EXCEL WITH 3 SEPARATE SHEETS (.xlsx)
+    // ==========================================
+    function exportToExcelMultiSheet() {
+      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      if (allApps.length === 0) {
+        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है! कृपया पहले फॉर्म भरें।");
+        return;
+      }
+
+      function formatRow(a, idx) {
+        return {
+          "SR NO": idx + 1,
+          "APPLICATION NO": a.appNo,
+          "LEVEL": a.level,
+          "CANDIDATE NAME": a.name,
+          "FATHER/HUSBAND NAME": a.father,
+          "MOTHER NAME": a.mother,
+          "DATE OF BIRTH": a.dob,
+          "CLASS": a.studentClass,
+          "WHATSAPP NUMBER": a.whatsapp,
+          "TEHSIL": a.tehsil,
+          "VILLAGE": a.village,
+          "FEES STATUS": "PAID (RS 10)",
+          "UTR NUMBER": a.utr,
+          "DATE": a.dateStr
+        };
+      }
+
+      const l1Data = allApps.filter(a => a.level.includes("LEVEL-1")).map(formatRow);
+      const l2Data = allApps.filter(a => a.level.includes("LEVEL-2")).map(formatRow);
+      const l3Data = allApps.filter(a => a.level.includes("LEVEL-3")).map(formatRow);
+
+      const wb = XLSX.utils.book_new();
+
+      const ws1 = XLSX.utils.json_to_sheet(l1Data.length > 0 ? l1Data : [{ "STATUS": "NO APPLICATIONS IN LEVEL 1 YET" }]);
+      const ws2 = XLSX.utils.json_to_sheet(l2Data.length > 0 ? l2Data : [{ "STATUS": "NO APPLICATIONS IN LEVEL 2 YET" }]);
+      const ws3 = XLSX.utils.json_to_sheet(l3Data.length > 0 ? l3Data : [{ "STATUS": "NO APPLICATIONS IN LEVEL 3 YET" }]);
+
+      // Set column widths
+      const wscols = [
+        {wch: 6}, {wch: 16}, {wch: 22}, {wch: 24}, {wch: 24},
+        {wch: 20}, {wch: 14}, {wch: 22}, {wch: 16}, {wch: 14},
+        {wch: 16}, {wch: 14}, {wch: 16}, {wch: 12}
+      ];
+      ws1['!cols'] = wscols;
+      ws2['!cols'] = wscols;
+      ws3['!cols'] = wscols;
+
+      XLSX.utils.book_append_sheet(wb, ws1, "Level-1");
+      XLSX.utils.book_append_sheet(wb, ws2, "Level-2");
+      XLSX.utils.book_append_sheet(wb, ws3, "Level-3");
+
+      XLSX.writeFile(wb, `GK_Exam_2026_All_Levels_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    // ==========================================
+    // ADMIN FUNCTIONS
+    // PASSWORD: Nagji@012
+    // ==========================================
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminLoginView").classList.remove("hidden");
+      document.getElementById("adminDashboardView").classList.add("hidden");
+      document.getElementById("adminPassInput").value = "";
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function checkAdminPassword() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === "Nagji@012") {
+        document.getElementById("adminLoginView").classList.add("hidden");
+        document.getElementById("adminDashboardView").classList.remove("hidden");
+        refreshAdminDashboard();
+      } else {
+        alert("गलत पासवर्ड! कृपया सही एडमिन पासवर्ड दर्ज करें।");
+      }
+    }
+
+    function refreshAdminDashboard() {
+      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      const config = getSettings();
+
+      document.getElementById("adminUpiInput").value = config.upiId;
+      document.getElementById("adminPayeeInput").value = config.payeeName;
+      document.getElementById("adminDeadlineInput").value = config.deadline || "";
+      document.getElementById("adminWebhookUrl").value = config.webhookUrl || "";
+
+      const deadlineBadge = document.getElementById("deadlineStatusBadge");
+      const toggleBtn = document.getElementById("btnToggleManualClose");
+
+      if (config.isManuallyClosed) {
+        deadlineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800";
+        deadlineBadge.innerText = "बंद है (MANUALLY CLOSED)";
+        toggleBtn.className = "py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition";
+        toggleBtn.innerText = "फॉर्म पुनः खोलें (Re-open)";
+      } else {
+        deadlineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        deadlineBadge.innerText = "सक्रिय (OPEN)";
+        toggleBtn.className = "py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition";
+        toggleBtn.innerText = "फॉर्म तुरंत बंद करें";
+      }
+
+      const total = allApps.length;
+      let l1 = 0, l2 = 0, l3 = 0;
+      const villageCounts = {};
+
+      ALL_30_VILLAGES.forEach(v => { villageCounts[v] = 0; });
+
+      allApps.forEach(a => {
+        if (a.level.includes("LEVEL-1")) l1++;
+        else if (a.level.includes("LEVEL-2")) l2++;
+        else if (a.level.includes("LEVEL-3")) l3++;
+
+        const vName = a.village.toUpperCase();
+        if (villageCounts[vName] !== undefined) {
+          villageCounts[vName]++;
+        } else {
+          villageCounts[vName] = 1;
+        }
+      });
+
+      document.getElementById("statTotal").innerText = total;
+      document.getElementById("statL1").innerText = l1;
+      document.getElementById("statL2").innerText = l2;
+      document.getElementById("statL3").innerText = l3;
+
+      const vContainer = document.getElementById("villageStatsContainer");
+      vContainer.innerHTML = "";
+      const zeroVillages = [];
+
+      ALL_30_VILLAGES.forEach(v => {
+        const cnt = villageCounts[v] || 0;
+        if (cnt === 0) {
+          zeroVillages.push(v);
+        }
+        const div = document.createElement("div");
+        div.className = `p-1.5 rounded-lg border flex items-center justify-between font-bold ${cnt > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-100 border-slate-200 text-slate-500'}`;
+        div.innerHTML = `<span>${v}</span><span class="px-1.5 py-0.5 rounded text-[10px] ${cnt > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">${cnt}</span>`;
+        vContainer.appendChild(div);
+      });
+
+      const zeroList = document.getElementById("zeroVillagesList");
+      document.getElementById("zeroVillageCount").innerText = `${zeroVillages.length} गाँव`;
+      zeroList.innerHTML = "";
+
+      if (zeroVillages.length === 0) {
+        zeroList.innerHTML = `<span class="text-xs text-emerald-700 font-bold">🎉 बधाई! सभी 30 गाँवों से आवेदन आ चुके हैं।</span>`;
+      } else {
+        zeroVillages.forEach(v => {
+          const span = document.createElement("span");
+          span.className = "px-2 py-0.5 rounded-md bg-white border border-rose-200 text-rose-800 text-[10px] font-bold";
+          span.innerText = v;
+          zeroList.appendChild(span);
+        });
+      }
+
+      const tbody = document.getElementById("adminApplicantsTbody");
+      tbody.innerHTML = "";
+      allApps.slice().reverse().forEach(a => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-2 font-mono font-bold text-indigo-700">${a.appNo}</td>
+          <td class="p-2 uppercase font-semibold text-slate-600">${a.level.split(' ')[0]}</td>
+          <td class="p-2 font-bold uppercase">${a.name}</td>
+          <td class="p-2 uppercase text-slate-600">${a.father}</td>
+          <td class="p-2 uppercase">${a.village}</td>
+          <td class="p-2 font-mono">${a.whatsapp}</td>
+          <td class="p-2 font-mono text-emerald-700">${a.utr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function saveDeadlineSettings() {
+      const deadlineVal = document.getElementById("adminDeadlineInput").value;
+      const config = getSettings();
+      config.deadline = deadlineVal;
+      config.isManuallyClosed = false;
+      localStorage.setItem("gk_exam_config", JSON.stringify(config));
+      applySettings();
+      refreshAdminDashboard();
+      alert("✅ अंतिम तिथि व समय सफलतापूर्वक सेव हो गया!");
+    }
+
+    function toggleManualClose() {
+      const config = getSettings();
+      config.isManuallyClosed = !config.isManuallyClosed;
+      localStorage.setItem("gk_exam_config", JSON.stringify(config));
+      applySettings();
+      refreshAdminDashboard();
+    }
+
+    function saveWebhookUrl() {
+      const url = document.getElementById("adminWebhookUrl").value.trim();
+      const config = getSettings();
+      config.webhookUrl = url;
+      localStorage.setItem("gk_exam_config", JSON.stringify(config));
+      alert("✅ Google Apps Script Webhook URL सेव हो गया!");
+    }
+
+    function saveAdminUpiSettings() {
+      const newUpi = document.getElementById("adminUpiInput").value.trim();
+      const newPayee = document.getElementById("adminPayeeInput").value.trim();
+      if (!newUpi) {
+        alert("कृपया UPI ID डालें!");
+        return;
+      }
+      const config = getSettings();
+      config.upiId = newUpi;
+      config.payeeName = newPayee || "JALAD PRINTERS";
+      localStorage.setItem("gk_exam_config", JSON.stringify(config));
+      applySettings();
+      alert("✅ UPI विवरण अपडेट हो गया!");
+    }
+
+    function generateAllApplicantsPdf() {
+      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      if (allApps.length === 0) {
+        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+        return;
+      }
+
+      document.getElementById("reportPrintDate").innerText = new Date().toLocaleString('en-IN');
+      const tbody = document.getElementById("reportTableBody");
+      tbody.innerHTML = "";
+
+      allApps.forEach((a, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-1 border">${i+1}</td>
+          <td class="p-1 border font-mono font-bold">${a.appNo}</td>
+          <td class="p-1 border uppercase">${a.level}</td>
+          <td class="p-1 border uppercase font-bold">${a.name}</td>
+          <td class="p-1 border uppercase">${a.father}</td>
+          <td class="p-1 border uppercase">${a.studentClass}</td>
+          <td class="p-1 border uppercase">${a.village}</td>
+          <td class="p-1 border font-mono">${a.whatsapp}</td>
+          <td class="p-1 border font-mono">${a.utr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const element = document.getElementById("allApplicantsReportCard");
+      element.classList.remove("hidden");
+
+      const opt = {
+        margin:       [8, 8, 8, 8],
+        filename:     `GK_Exam_All_Applicants_${new Date().toISOString().slice(0,10)}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        element.classList.add("hidden");
+      });
+    }
+
+    applySettings();
+  </script>
+</body>
+</html>
