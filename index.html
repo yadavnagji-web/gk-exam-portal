@@ -1115,7 +1115,7 @@
       deadline: "",
       isManuallyClosed: false,
       googleSheetId: "1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY",
-      webhookUrl: "https://script.google.com/macros/s/AKfycbzL5n4xN2H3yv_dummy_webhook/exec"
+      webhookUrl: "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec"
     };
 
     // Current State
@@ -1528,17 +1528,19 @@
       localStorage.setItem("gk_used_utrs", JSON.stringify(usedUtrs));
 
       // 2. Submit to Permanent Google Apps Script Webhook
-      if (cfg.webhookUrl && cfg.webhookUrl.trim() !== "") {
-        try {
-          fetch(cfg.webhookUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(appData)
-          });
-        } catch (err) {
-          console.log("Webhook sync error:", err);
-        }
+      const targetWebhook = (cfg.webhookUrl && cfg.webhookUrl.trim() !== "")
+        ? cfg.webhookUrl
+        : "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+
+      try {
+        fetch(targetWebhook, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(appData)
+        });
+      } catch (err) {
+        console.log("Webhook sync error:", err);
       }
 
       // Populate Slip
