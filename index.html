@@ -504,28 +504,16 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-medium outline-none bg-white">
             </div>
 
-            <!-- 6. CLASS -->
+            <!-- 6. CLASS (DYNAMIC BASED ON SELECTED LEVEL) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldClass">
-                6. CLASS (कक्षा / शैक्षणिक योग्यता) <span class="text-rose-500">*</span>
+                6. CLASS / QUALIFICATION (कक्षा / शैक्षणिक योग्यता) <span class="text-rose-500">*</span>
               </label>
               <select id="fieldClass" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none bg-white uppercase">
-                <option value="">-- CHOOSE CLASS / QUALIFICATION --</option>
-                <option value="GRADUATION RUNNING">1. GRADUATION RUNNING</option>
-                <option value="GRADUATION COMPLETED">2. GRADUATION COMPLETED</option>
-                <option value="POST GRADUATION RUNNING">3. POST GRADUATION RUNNING</option>
-                <option value="POST GRADUATION COMPLETED">4. POST GRADUATION COMPLETED</option>
-                <option value="CLASS 12">5. CLASS 12</option>
-                <option value="CLASS 11">6. CLASS 11</option>
-                <option value="CLASS 10">7. CLASS 10</option>
-                <option value="CLASS 9">8. CLASS 9</option>
-                <option value="CLASS 8">9. CLASS 8</option>
-                <option value="CLASS 7">10. CLASS 7</option>
-                <option value="CLASS 6">11. CLASS 6</option>
-                <option value="CLASS 5">12. CLASS 5</option>
-                <option value="OTHERS">13. OTHERS</option>
+                <option value="" disabled selected>-- कृपया पहले ऊपर अपना स्तर (Level) चुनें --</option>
               </select>
+              <span id="fieldClassHint" class="text-[11px] font-bold text-indigo-700 mt-1 block"></span>
             </div>
 
             <!-- 7. WHATSAPP NUMBER -->
@@ -1376,6 +1364,7 @@
           checkIcon.classList.add("text-amber-600");
         }
         updateQrImage();
+        updateClassDropdown("");
         lucide.createIcons();
         return;
       }
@@ -1397,9 +1386,105 @@
       document.querySelectorAll(".activeFeeSpan").forEach(el => el.innerText = `₹${selectedFee}`);
       document.getElementById("qrAmountTag").innerText = `शुल्क: ₹${selectedFee}`;
 
-      // Update QR Code Image
+      // Update QR Code Image & Class Dropdown based on Level
       updateQrImage();
+      updateClassDropdown(selectedLevel);
       lucide.createIcons();
+    }
+
+    // =========================================================================
+    // DYNAMIC CLASS DROPDOWN HANDLER ACCORDING TO SELECTED LEVEL
+    // Level-3 -> Class 5, 6, 7, 8 only
+    // Level-2 -> Class 9, 10, 11, 12 only
+    // Level-1 -> College Level / Qualifications only (No Class 5 to 12)
+    // =========================================================================
+    function updateClassDropdown(level) {
+      const classSelect = document.getElementById("fieldClass");
+      const hint = document.getElementById("fieldClassHint");
+      if (!classSelect) return;
+
+      const lvl = (level || selectedLevel || "").toUpperCase();
+      const currentVal = classSelect.value;
+      classSelect.innerHTML = "";
+
+      if (lvl.indexOf("LEVEL-3") !== -1 || lvl.indexOf("CLASS 5") !== -1) {
+        // LEVEL-3: ONLY CLASSES 5, 6, 7, 8
+        const opts = [
+          { val: "", text: "-- अपनी कक्षा चुनें (CHOOSE CLASS 5 TO 8) --", disabled: true },
+          { val: "CLASS 5", text: "1. CLASS 5 (कक्षा 5)" },
+          { val: "CLASS 6", text: "2. CLASS 6 (कक्षा 6)" },
+          { val: "CLASS 7", text: "3. CLASS 7 (कक्षा 7)" },
+          { val: "CLASS 8", text: "4. CLASS 8 (कक्षा 8)" }
+        ];
+        opts.forEach(o => {
+          const opt = document.createElement("option");
+          opt.value = o.val;
+          opt.innerText = o.text;
+          if (o.disabled) opt.disabled = true;
+          classSelect.appendChild(opt);
+        });
+        if (hint) hint.innerText = "📌 लेवल-3 के लिए निर्धारित: केवल कक्षा 5, 6, 7 या 8";
+        if (["CLASS 5", "CLASS 6", "CLASS 7", "CLASS 8"].includes(currentVal)) {
+          classSelect.value = currentVal;
+        } else {
+          classSelect.value = "";
+        }
+      } else if (lvl.indexOf("LEVEL-2") !== -1) {
+        // LEVEL-2: ONLY CLASSES 9, 10, 11, 12
+        const opts = [
+          { val: "", text: "-- अपनी कक्षा चुनें (CHOOSE CLASS 9 TO 12) --", disabled: true },
+          { val: "CLASS 9", text: "1. CLASS 9 (कक्षा 9)" },
+          { val: "CLASS 10", text: "2. CLASS 10 (कक्षा 10)" },
+          { val: "CLASS 11", text: "3. CLASS 11 (कक्षा 11)" },
+          { val: "CLASS 12", text: "4. CLASS 12 (कक्षा 12)" }
+        ];
+        opts.forEach(o => {
+          const opt = document.createElement("option");
+          opt.value = o.val;
+          opt.innerText = o.text;
+          if (o.disabled) opt.disabled = true;
+          classSelect.appendChild(opt);
+        });
+        if (hint) hint.innerText = "📌 लेवल-2 के लिए निर्धारित: केवल कक्षा 9, 10, 11 या 12";
+        if (["CLASS 9", "CLASS 10", "CLASS 11", "CLASS 12"].includes(currentVal)) {
+          classSelect.value = currentVal;
+        } else {
+          classSelect.value = "";
+        }
+      } else if (lvl.indexOf("LEVEL-1") !== -1 || lvl.indexOf("12TH ABOVE") !== -1) {
+        // LEVEL-1: ONLY COLLEGE LEVEL QUALIFICATIONS (NO SCHOOL CLASSES)
+        const opts = [
+          { val: "", text: "-- कॉलेज स्तर / शैक्षणिक योग्यता चुनें --", disabled: true },
+          { val: "GRADUATION RUNNING", text: "1. GRADUATION RUNNING (स्नातक अध्ययनरत - BA/BSc/BCom आदि)" },
+          { val: "GRADUATION COMPLETED", text: "2. GRADUATION COMPLETED (स्नातक उत्तीर्ण / Graduate)" },
+          { val: "POST GRADUATION RUNNING", text: "3. POST GRADUATION RUNNING (स्नातकोत्तर अध्ययनरत - MA/MSc/MCom आदि)" },
+          { val: "POST GRADUATION COMPLETED", text: "4. POST GRADUATION COMPLETED (स्नातकोत्तर उत्तीर्ण / PG Completed)" },
+          { val: "12TH PASS (COLLEGE LEVEL)", text: "5. 12TH PASS / COLLEGE LEVEL (12वीं उत्तीर्ण / कॉलेज स्तर)" },
+          { val: "B.ED / DIPLOMA / OTHER", text: "6. B.ED / DIPLOMA / OTHER (बीएड / डिप्लोमा / अन्य उच्च योग्यता)" }
+        ];
+        opts.forEach(o => {
+          const opt = document.createElement("option");
+          opt.value = o.val;
+          opt.innerText = o.text;
+          if (o.disabled) opt.disabled = true;
+          classSelect.appendChild(opt);
+        });
+        if (hint) hint.innerText = "📌 लेवल-1 के लिए निर्धारित: केवल कॉलेज स्तर / स्नातक / स्नातकोत्तर योग्यता";
+        const l1Vals = ["GRADUATION RUNNING", "GRADUATION COMPLETED", "POST GRADUATION RUNNING", "POST GRADUATION COMPLETED", "12TH PASS (COLLEGE LEVEL)", "B.ED / DIPLOMA / OTHER"];
+        if (l1Vals.includes(currentVal)) {
+          classSelect.value = currentVal;
+        } else {
+          classSelect.value = "";
+        }
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.innerText = "-- कृपया पहले ऊपर अपना स्तर (Level) चुनें --";
+        opt.disabled = true;
+        opt.selected = true;
+        classSelect.appendChild(opt);
+        if (hint) hint.innerText = "⚠️ कृपया पहले ऊपर ड्रॉपडाउन से अपना लेवल चुनें।";
+      }
     }
 
     function updateQrImage() {
@@ -1863,6 +1948,7 @@
       document.getElementById("autoGenAppNo").innerText = nextNo;
 
       // Unlock UI
+      updateClassDropdown(selectedLevel);
       document.getElementById("paymentLockSection").classList.add("hidden");
       document.getElementById("examFormContainer").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1944,6 +2030,7 @@
       if (bypassBanner) bypassBanner.classList.remove("hidden");
 
       // Unlock Candidate Form directly
+      updateClassDropdown(selectedLevel);
       document.getElementById("paymentLockSection").classList.add("hidden");
       document.getElementById("examFormContainer").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1992,6 +2079,12 @@ ${url}
       const mother = document.getElementById("fieldMother").value.trim().toUpperCase();
       const dob = document.getElementById("fieldDob").value;
       const studentClass = document.getElementById("fieldClass").value.trim().toUpperCase();
+
+      if (!studentClass) {
+        alert("कृपया अपनी सही कक्षा अथवा शैक्षणिक योग्यता का चयन करें!");
+        document.getElementById("fieldClass").focus();
+        return;
+      }
       const whatsapp = document.getElementById("fieldWhatsapp").value.trim();
       const tehsil = document.getElementById("fieldTehsil").value.trim().toUpperCase();
       const village = document.getElementById("fieldVillage").value.trim().toUpperCase();
