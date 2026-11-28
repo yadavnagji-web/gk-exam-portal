@@ -849,7 +849,7 @@
     <div id="adminDashboardView" class="hidden bg-white rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl border border-slate-200 space-y-5 max-h-[92vh] overflow-y-auto">
       
       <!-- Top Bar -->
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3 gap-2.5">
         <div class="flex items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold shadow">
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
@@ -862,9 +862,26 @@
           </div>
         </div>
 
-        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-2 self-end sm:self-auto">
+          <!-- Refresh from Google Sheet Button -->
+          <button type="button" onclick="syncAndRefreshAdminDashboard(true)" id="btnAdminSyncSheet" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="adminSyncSpinIcon"></i>
+            <span>Google Sheet सिंक करें</span>
+          </button>
+
+          <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Sync Status Banner -->
+      <div id="adminSyncStatusBanner" class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-1 shadow-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="adminSyncStatusText">Google Sheet से डेटा ऑटो-सिंक सक्रिय है।</span>
+        </div>
+        <span id="adminLastSyncTime" class="text-[10px] text-emerald-700 font-mono"></span>
       </div>
 
       <!-- 1. FINANCIAL SUMMARY: KUL PAYMENTS JAMA HUA (LEVEL WISE) -->
@@ -1191,8 +1208,12 @@
       checkDeadlineStatus();
       updateLevelUI();
       fetchLiveCloudConfig();
+      // Auto-sync Google Sheet applications in background on startup
+      syncApplicationsFromGoogleSheet(false);
       // Poll cloud config every 30 seconds for live updates
       setInterval(fetchLiveCloudConfig, 30000);
+      // Periodic background sync from Google Sheet every 60 seconds
+      setInterval(() => syncApplicationsFromGoogleSheet(false), 60000);
     });
 
     // REAL-TIME CLOUD CONFIG SYNC ACROSS ALL DEVICES
@@ -2070,8 +2091,8 @@ ${url}
       html2pdf().set(opt).from(card).save();
     }
 
-    // VERIFY APPLICATION BY WHATSAPP NUMBER
-    function searchApplicationByWhatsapp() {
+    // VERIFY APPLICATION BY WHATSAPP NUMBER (WITH LIVE GOOGLE SHEET SEARCH)
+    async function searchApplicationByWhatsapp() {
       const query = document.getElementById("searchWhatsappInput").value.trim();
       const resBox = document.getElementById("searchResultBox");
 
@@ -2080,8 +2101,22 @@ ${url}
         return;
       }
 
-      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-      const matched = allApps.filter(a => a.whatsapp === query);
+      let allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      let matched = allApps.filter(a => a.whatsapp === query);
+
+      // If not found locally, search live in Google Sheet
+      if (matched.length === 0) {
+        resBox.classList.remove("hidden");
+        resBox.innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex items-center justify-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-indigo-600"></i>
+            <span>Google Sheet से लाइव रिकॉर्ड खोजा जा रहा है...</span>
+          </div>`;
+        lucide.createIcons();
+
+        allApps = await syncApplicationsFromGoogleSheet(false);
+        matched = allApps.filter(a => a.whatsapp === query);
+      }
 
       resBox.classList.remove("hidden");
       resBox.innerHTML = "";
@@ -2089,7 +2124,7 @@ ${url}
       if (matched.length === 0) {
         resBox.innerHTML = `
           <div class="p-3.5 bg-rose-50 text-rose-700 rounded-2xl text-xs font-bold text-center border border-rose-200">
-            ❌ इस व्हाट्सएप नंबर (${query}) से कोई आवेदन नहीं मिला। कृपया सही नंबर जांचें।
+            ❌ इस व्हाट्सएप नंबर (${query}) से कोई आवेदन नहीं मिला। कृपया सही नंबर जांचें अथवा नया आवेदन करें।
           </div>`;
         return;
       }
@@ -2241,15 +2276,259 @@ ${url}
       if (pass === "Nagji@012") {
         document.getElementById("adminPassPrompt").classList.add("hidden");
         document.getElementById("adminDashboardView").classList.remove("hidden");
-        refreshAdminDashboard();
+        syncAndRefreshAdminDashboard();
         lucide.createIcons();
       } else {
         document.getElementById("adminPassError").classList.remove("hidden");
       }
     }
 
-    // REFRESH ADMIN DASHBOARD STATS (INCLUDING FINANCIAL LEVEL-WISE FEES)
-    function refreshAdminDashboard() {
+    // =========================================================
+    // REAL-TIME GOOGLE SHEET LIVE SYNC ENGINE
+    // (Pulls registrations across all devices into Admin Dashboard)
+    // =========================================================
+    async function fetchGoogleSheetTab(sheetName, sheetId) {
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        return parseGvizResponse(text, sheetName);
+      } catch (err) {
+        console.warn(`Fetch error for ${sheetName}, attempting JSONP:`, err);
+        return fetchGoogleSheetJsonp(sheetName, sheetId);
+      }
+    }
+
+    function parseGvizResponse(rawText, sheetName) {
+      const match = rawText.match(/setResponse\(([\s\S]*)\);/);
+      if (!match) return [];
+      try {
+        const json = JSON.parse(match[1]);
+        const table = json.table || {};
+        const rows = table.rows || [];
+        const result = [];
+        
+        rows.forEach(r => {
+          if (!r || !r.c) return;
+          const c = r.c;
+          const getVal = (colIdx) => {
+            const cell = c[colIdx];
+            if (!cell || cell.v === null || cell.v === undefined) return '';
+            if (typeof cell.v === 'string' && cell.v.startsWith('Date(')) {
+              return cell.f || cell.v;
+            }
+            return (cell.f || cell.v).toString().trim();
+          };
+
+          const appNo = getVal(1);
+          if (!appNo || appNo.toUpperCase() === "APPLICATION NO" || appNo.toUpperCase() === "SR NO") return;
+
+          const lvl = getVal(2) || sheetName;
+          let name = getVal(3);
+          let father = getVal(4);
+          let mother = getVal(5);
+          let dob = getVal(6);
+          let studentClass = getVal(7);
+          let whatsapp = getVal(8);
+          let tehsil = getVal(9);
+          let village = getVal(10);
+          let feeStatus = getVal(11);
+          let utr = getVal(12);
+
+          // Handle 14-column format where col 3 is Exam Year:
+          if (name && (name.includes("2026") || name.includes("2027") || name.includes("2025"))) {
+            name = getVal(4);
+            father = getVal(5);
+            mother = getVal(6);
+            dob = getVal(7);
+            studentClass = getVal(8);
+            whatsapp = getVal(9);
+            tehsil = getVal(10);
+            village = getVal(11);
+            feeStatus = getVal(12);
+            utr = getVal(13);
+          }
+
+          if (!name) return; // Skip invalid or blank rows
+
+          let feeAmount = 20;
+          const lvlUpper = (lvl || "").toUpperCase();
+          const feeUpper = (feeStatus || "").toUpperCase();
+          if (lvlUpper.includes("LEVEL-3") || lvlUpper.includes("कक्षा 5")) {
+            feeAmount = 10;
+          }
+          const feeMatch = feeUpper.match(/(?:RS|₹)\s*(\d+)/i);
+          if (feeMatch) {
+            feeAmount = parseInt(feeMatch[1], 10);
+          } else if (feeUpper.includes("FREE") || feeUpper.includes("EXEMPT") || feeUpper.includes("BYPASS")) {
+            feeAmount = 0;
+          }
+
+          result.push({
+            timestamp: getVal(0),
+            appNo: appNo.replace(/\.0$/, ""),
+            level: lvl,
+            examYear: "2026-27",
+            name: (name || "").toUpperCase(),
+            father: (father || "").toUpperCase(),
+            mother: (mother || "").toUpperCase(),
+            dob: dob,
+            studentClass: (studentClass || "").toUpperCase(),
+            whatsapp: whatsapp.replace(/\.0$/, ""),
+            tehsil: (tehsil || "").toUpperCase(),
+            village: (village || "").toUpperCase(),
+            feeStatus: feeStatus || `PAID (₹${feeAmount})`,
+            feeAmount: feeAmount,
+            utr: utr.replace(/\.0$/, ""),
+            dateStr: getVal(0) || new Date().toLocaleString('en-IN')
+          });
+        });
+
+        return result;
+      } catch (e) {
+        console.error("Gviz parse error:", e);
+        return [];
+      }
+    }
+
+    function fetchGoogleSheetJsonp(sheetName, sheetId) {
+      return new Promise((resolve) => {
+        const cbName = `gviz_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          resolve([]);
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          delete window[cbName];
+        }
+
+        window[cbName] = function(json) {
+          cleanup();
+          try {
+            const raw = `setResponse(${JSON.stringify(json)});`;
+            resolve(parseGvizResponse(raw, sheetName));
+          } catch (err) {
+            resolve([]);
+          }
+        };
+
+        script.onerror = function() {
+          cleanup();
+          resolve([]);
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncApplicationsFromGoogleSheet(isManual = false) {
+      const cfg = getSettings();
+      const sheetId = cfg.googleSheetId || "1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY";
+
+      const syncStatusText = document.getElementById("adminSyncStatusText");
+      const syncSpinIcon = document.getElementById("adminSyncSpinIcon");
+      if (syncSpinIcon) syncSpinIcon.classList.add("animate-spin");
+      if (syncStatusText) syncStatusText.innerText = "Google Sheet से लाइव डेटा लोड हो रहा है...";
+
+      try {
+        const [l1, l2, l3, fallback] = await Promise.all([
+          fetchGoogleSheetTab('Level-1', sheetId),
+          fetchGoogleSheetTab('Level-2', sheetId),
+          fetchGoogleSheetTab('Level-3', sheetId),
+          fetchGoogleSheetTab('Sheet1', sheetId)
+        ]);
+
+        const allMap = new Map();
+
+        // 1. Add records from Level-1, Level-2, Level-3
+        [...l1, ...l2, ...l3].forEach(item => {
+          if (!item.appNo && !item.name) return;
+          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
+          allMap.set(key, item);
+        });
+
+        // 2. Add fallback from Sheet1 if not already present
+        fallback.forEach(item => {
+          if (!item.appNo && !item.name) return;
+          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
+          if (!allMap.has(key)) {
+            allMap.set(key, item);
+          }
+        });
+
+        // 3. Merge with local storage
+        const localApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+        localApps.forEach(item => {
+          if (!item.appNo && !item.name) return;
+          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
+          if (!allMap.has(key)) {
+            allMap.set(key, item);
+          } else {
+            const existing = allMap.get(key);
+            allMap.set(key, Object.assign({}, existing, item));
+          }
+        });
+
+        const mergedList = Array.from(allMap.values());
+
+        // Sort ascending by Application Number (1001, 1002...)
+        mergedList.sort((a, b) => {
+          const na = parseInt(a.appNo) || 0;
+          const nb = parseInt(b.appNo) || 0;
+          return na - nb;
+        });
+
+        localStorage.setItem("gk_all_applications", JSON.stringify(mergedList));
+
+        // Update sequence numbers
+        let maxL1 = 1000, maxL2 = 2000, maxL3 = 3000;
+        mergedList.forEach(a => {
+          const num = parseInt(a.appNo) || 0;
+          if (num >= 1001 && num < 2000 && num > maxL1) maxL1 = num;
+          if (num >= 2001 && num < 3000 && num > maxL2) maxL2 = num;
+          if (num >= 3001 && num < 4000 && num > maxL3) maxL3 = num;
+        });
+        if (maxL1 >= 1001) localStorage.setItem("gk_seq_l1", maxL1.toString());
+        if (maxL2 >= 2001) localStorage.setItem("gk_seq_l2", maxL2.toString());
+        if (maxL3 >= 3001) localStorage.setItem("gk_seq_l3", maxL3.toString());
+
+        // Update used UTRs
+        const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
+        const utrSet = new Set(usedUtrs);
+        mergedList.forEach(a => {
+          if (a.utr && a.utr !== "ADMIN_BYPASS_NO_UTR") utrSet.add(a.utr);
+        });
+        localStorage.setItem("gk_used_utrs", JSON.stringify(Array.from(utrSet)));
+
+        const syncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (syncStatusText) {
+          syncStatusText.innerHTML = `✅ <strong>Google Sheet से सिंक सम्पन्न:</strong> ${mergedList.length} कुल आवेदन प्राप्त हुए`;
+        }
+        const timeBadge = document.getElementById("adminLastSyncTime");
+        if (timeBadge) timeBadge.innerText = `अंतिम सिंक: ${syncTime}`;
+
+        if (isManual) {
+          alert(`✅ Google Sheet से लाइव डेटा सफलतापूर्वक सिंक हो गया है!\n\nकुल आवेदन: ${mergedList.length}`);
+        }
+
+        return mergedList;
+      } catch (err) {
+        console.error("Google Sheet sync error:", err);
+        if (syncStatusText) syncStatusText.innerText = "⚠️ Google Sheet सिंक में रुकावट, ऑफलाइन डेटा प्रदर्शित";
+        return JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+      } finally {
+        if (syncSpinIcon) syncSpinIcon.classList.remove("animate-spin");
+      }
+    }
+
+    // RENDER DASHBOARD STATS FROM LOCAL STORAGE
+    function renderDashboardStats() {
       const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
       const cfg = getSettings();
 
@@ -2267,13 +2546,13 @@ ${url}
         const lvl = (a.level || "").toUpperCase();
         if (lvl.indexOf("LEVEL-1") !== -1) {
           countL1++;
-          feeL1 += (a.feeAmount || 20);
+          feeL1 += (a.feeAmount !== undefined ? a.feeAmount : 20);
         } else if (lvl.indexOf("LEVEL-2") !== -1) {
           countL2++;
-          feeL2 += (a.feeAmount || 20);
+          feeL2 += (a.feeAmount !== undefined ? a.feeAmount : 20);
         } else {
           countL3++;
-          feeL3 += (a.feeAmount || 10);
+          feeL3 += (a.feeAmount !== undefined ? a.feeAmount : 10);
         }
 
         const vil = (a.village || "").toUpperCase();
@@ -2288,7 +2567,7 @@ ${url}
 
       // Update Financial Cards
       document.getElementById("dashTotalFeeCollected").innerText = `₹${totalFee.toLocaleString('en-IN')}`;
-      document.getElementById("dashTotalCountSub").innerText = `${allApps.length} कुल आवेदन`;
+      document.getElementById("dashTotalCountSub").innerText = `${allApps.length} कुल आवेदन (लाइव Google Sheet)`;
 
       document.getElementById("dashFeeL1").innerText = `₹${feeL1.toLocaleString('en-IN')}`;
       document.getElementById("dashCountL1Fee").innerText = `${countL1} आवेदन (${countL1} × ₹20)`;
@@ -2299,11 +2578,15 @@ ${url}
       document.getElementById("dashFeeL3").innerText = `₹${feeL3.toLocaleString('en-IN')}`;
       document.getElementById("dashCountL3Fee").innerText = `${countL3} आवेदन (${countL3} × ₹10)`;
 
-      // Zero-Applicant Villages
+      // Zero-Applicant Villages & Active Villages
       const zeroVillages = ALL_VILLAGES.filter(v => (villageCounts[v] || 0) === 0);
+      const activeVillagesCount = ALL_VILLAGES.length - zeroVillages.length;
       const zeroContainer = document.getElementById("zeroVillagesContainer");
       zeroContainer.innerHTML = "";
       document.getElementById("zeroVillageCountBadge").innerText = `${zeroVillages.length} गांव शेष`;
+
+      const activeBadge = document.getElementById("activeVillagesCountBadge");
+      if (activeBadge) activeBadge.innerText = `${activeVillagesCount} सक्रिय गांव (${zeroVillages.length} शेष)`;
 
       if (zeroVillages.length === 0) {
         zeroContainer.innerHTML = `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-xl">शानदार! सभी 30 गांवों से आवेदन प्राप्त हो चुके हैं।</span>`;
@@ -2318,11 +2601,11 @@ ${url}
       villageContainer.innerHTML = "";
       ALL_VILLAGES.forEach(v => {
         const cnt = villageCounts[v] || 0;
-        const color = cnt > 0 ? "bg-blue-100 text-blue-900 border-blue-200 font-bold" : "bg-slate-100 text-slate-500 border-slate-200";
+        const color = cnt > 0 ? "bg-emerald-100 text-emerald-950 border-emerald-300 font-black shadow-xs" : "bg-slate-100 text-slate-500 border-slate-200";
         villageContainer.innerHTML += `
           <div class="p-1.5 rounded-lg border ${color} flex justify-between items-center">
             <span class="truncate">${v}</span>
-            <span class="ml-1 px-1 rounded bg-white text-[10px] font-black">${cnt}</span>
+            <span class="ml-1 px-1.5 py-0.5 rounded ${cnt > 0 ? 'bg-emerald-600 text-white font-black' : 'bg-white text-slate-600 font-bold'} text-[10px]">${cnt}</span>
           </div>`;
       });
 
@@ -2341,6 +2624,17 @@ ${url}
         deadBadge.innerText = "पोर्टल खुला है";
         document.getElementById("btnToggleManualClose").innerText = "तुरंत फॉर्म बंद करें";
       }
+    }
+
+    async function syncAndRefreshAdminDashboard(isManual = false) {
+      renderDashboardStats();
+      await syncApplicationsFromGoogleSheet(isManual);
+      renderDashboardStats();
+      lucide.createIcons();
+    }
+
+    function refreshAdminDashboard() {
+      syncAndRefreshAdminDashboard(false);
     }
 
     // SAVE UPI SETTINGS (ENABLES ALTERNATIVE UPI ID TO AVOID BANK BLOCKS)
@@ -2413,11 +2707,12 @@ ${url}
       }
     }
 
-    // 3-SHEET EXCEL (.XLSX) EXPORT
-    function exportToMultiSheetExcel() {
+    // 3-SHEET EXCEL (.XLSX) EXPORT (LIVE AUTO-SYNC WITH GOOGLE SHEET)
+    async function exportToMultiSheetExcel() {
+      await syncApplicationsFromGoogleSheet(false);
       const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
       if (allApps.length === 0) {
-        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+        alert("Google Sheet अथवा पोर्टल में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
         return;
       }
 
@@ -2437,7 +2732,7 @@ ${url}
           "VILLAGE": a.village,
           "FEES STATUS": a.feeStatus || `PAID (₹${a.feeAmount || 20})`,
           "UTR NUMBER": a.utr,
-          "REGISTRATION DATE": a.dateStr
+          "REGISTRATION DATE": a.dateStr || a.timestamp || ""
         };
       }
 
@@ -2459,11 +2754,12 @@ ${url}
       XLSX.writeFile(wb, `GK_Exam_${cfg.examYear || "2026-27"}_Applications_MultiSheet.xlsx`);
     }
 
-    // DOWNLOAD ALL APPLICANTS REPORT AS PDF
-    function downloadAllApplicationsPDF() {
+    // DOWNLOAD ALL APPLICANTS REPORT AS PDF (LIVE AUTO-SYNC WITH GOOGLE SHEET)
+    async function downloadAllApplicationsPDF() {
+      await syncApplicationsFromGoogleSheet(false);
       const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
       if (allApps.length === 0) {
-        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+        alert("Google Sheet अथवा पोर्टल में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
         return;
       }
 
