@@ -445,6 +445,25 @@
       <!-- STEP 2: UNLOCKED EXAM REGISTRATION FORM -->
       <div id="examFormContainer" class="hidden space-y-5 sm:space-y-6">
         
+        <!-- ADMIN BYPASS ACTIVE NOTICE BANNER (SHOWS ONLY WHEN ADMIN BYPASS IS USED) -->
+        <div id="adminBypassActiveBanner" class="hidden p-3.5 bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-700 text-white rounded-2xl flex items-center justify-between gap-3 shadow-md border-2 border-emerald-300">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold text-amber-300 shrink-0">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-black tracking-wide flex items-center gap-1.5">
+                <span>⚡ व्यवस्थापक छूट (ADMIN FEE BYPASS) सक्रिय</span>
+                <span class="px-2 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">OFFLINE / FREE</span>
+              </div>
+              <div class="text-[11px] text-emerald-100 mt-0.5">यह आवेदन बिना फीस / बिना स्क्रीनशॉट के सीधा दर्ज किया जा रहा है।</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white text-emerald-800 font-black text-[10px] uppercase shadow-sm shrink-0">
+            ADMIN EXEMPT
+          </span>
+        </div>
+        
         <!-- Verified Status Banner -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
           <div class="flex items-center gap-2.5">
@@ -1009,6 +1028,54 @@
       </div>
 
 
+      <!-- 3.5. ADMIN FEE BYPASS (⚡ बिना फीस सीधा नया आवेदन / ऑफलाइन पंजीकरण) -->
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-400 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-black shadow-sm">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-300"></i>
+            </div>
+            <div>
+              <h4 class="text-xs sm:text-sm font-black text-emerald-950 uppercase">
+                ⚡ व्यवस्थापक नि:शुल्क / सीधा आवेदन बायपास (Admin Fee Bypass)
+              </h4>
+              <p class="text-[11px] text-emerald-800">बिना फीस व बिना पेमेंट स्क्रीनशॉट के सीधा विद्यार्थी पंजीकरण करें</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-sm">
+            Admin Special
+          </span>
+        </div>
+
+        <p class="text-[11px] text-slate-700 leading-relaxed">
+          यदि एडमिन किसी विद्यार्थी का <strong>नि:शुल्क (Free)</strong> अथवा <strong>ऑफ़लाइन नकद फीस</strong> लेकर सीधा फॉर्म भरना चाहते हैं, तो नीचे दिए गए बटन पर क्लिक करें। फॉर्म तुरंत बिना UTR के अनलॉक हो जाएगा।
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <!-- Button 1: Direct Unlock Form for Free -->
+          <button type="button" onclick="startAdminBypassRegistration()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>⚡ बिना फीस सीधा फॉर्म खोलें (Direct Free Entry)</span>
+          </button>
+
+          <!-- Button 2: Copy Permanent Admin Bypass Link -->
+          <button type="button" onclick="copyAdminBypassLink()" class="py-2.5 px-3 bg-white hover:bg-emerald-100/60 border border-emerald-400 active:scale-95 text-emerald-950 font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="share-2" class="w-4 h-4 text-emerald-700"></i>
+            <span>🔗 बायपास लिंक कॉपी करें (Shareable Link)</span>
+          </button>
+        </div>
+
+        <!-- Shareable Link Info Box -->
+        <div class="p-2.5 bg-white/90 rounded-xl border border-emerald-200 flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-slate-600 truncate font-mono text-[10px]" id="adminBypassLinkText">
+            https://yadavnagji-web.github.io/gk-exam-portal/?bypass=Nagji@012
+          </span>
+          <button type="button" onclick="copyAdminBypassLink()" class="shrink-0 px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg font-bold text-[10px] transition">
+            कॉपी करें
+          </button>
+        </div>
+      </div>
+
       <!-- 4. ADMIN CONTROLS: EDIT EXAM YEAR & PERMANENT GOOGLE SHEET -->
       <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 space-y-4">
         
@@ -1421,7 +1488,7 @@
       ocrSuccess.classList.add("hidden");
       ocrState.classList.remove("hidden");
       progressBar.style.width = "20%";
-      statusMsg.innerText = "स्क्रीनशॉट लोड हो गया... OCR इंजन प्रारंभ हो रहा है...";
+      statusMsg.innerText = "स्क्रीनशॉट लोड हो गया... इमेज ऑप्टिमाइज़ हो रही है...";
 
       // Safety timeout in case OCR takes too long (e.g. slow network)
       const safetyTimer = setTimeout(() => {
@@ -1429,21 +1496,38 @@
       }, 8000);
 
       try {
-        progressBar.style.width = "45%";
-        statusMsg.innerText = "🔍 स्क्रीनशॉट से 12 अंकों का UTR / Txn नंबर खोज रहे हैं...";
+        progressBar.style.width = "35%";
+        statusMsg.innerText = "🔍 पेमेंट ऐप (PhonePe / GPay / Paytm / BHIM) स्क्रीनशॉट स्कैन हो रहा है...";
 
-        const result = await Tesseract.recognize(file, 'eng', {
+        // Step 1: Canvas Image Preprocessing (Auto Dark-Mode Inversion & Rescaling)
+        const optimizedBlob = await preprocessScreenshotForOcr(file);
+
+        progressBar.style.width = "50%";
+        // Step 2: Run Tesseract OCR on optimized image
+        let result = await Tesseract.recognize(optimizedBlob, 'eng', {
           logger: m => {
             if (m.status === 'recognizing text') {
               const p = Math.round(m.progress * 100);
-              progressBar.style.width = `${Math.max(45, p)}%`;
+              progressBar.style.width = `${Math.max(50, p)}%`;
             }
           }
         });
 
         clearTimeout(safetyTimer);
-        const text = result.data.text || "";
-        console.log("OCR Extracted Text:", text);
+        let text = (result && result.data && result.data.text) ? result.data.text : "";
+        console.log("OCR Extracted Text (Pass 1):", text);
+
+        // Fallback: If Pass 1 produced very little text or missed UTR, try raw file
+        if (!extractUtr(text) || text.trim().length < 25) {
+          try {
+            statusMsg.innerText = "गहन विश्लेषण हो रहा है (Secondary Pass)...";
+            const res2 = await Tesseract.recognize(file, 'eng');
+            if (res2 && res2.data && res2.data.text) {
+              text += " " + res2.data.text;
+              console.log("OCR Extracted Text (Pass 2):", res2.data.text);
+            }
+          } catch(e) {}
+        }
 
         // 1. VERIFY PAYEE MERCHANT: MUST BE JALAD PRINTERS
         const payeeCheck = verifyMerchantPayee(text);
@@ -1467,7 +1551,7 @@
           return;
         }
 
-        // 3. EXTRACT 12-DIGIT UTR NUMBER
+        // 3. EXTRACT 12-DIGIT UTR / TXN NUMBER (FROM ANY PAYMENT APP)
         const detectedUtr = extractUtr(text);
 
         if (detectedUtr) {
@@ -1492,44 +1576,48 @@
 
       } catch (err) {
         clearTimeout(safetyTimer);
-        console.error("OCR Error:", err);
+        console.error("OCR Scan Error:", err);
         ocrState.classList.add("hidden");
         uploadPrompt.classList.remove("hidden");
-        alert("स्क्रीनशॉट से ऑटोमैटिक स्कैन नहीं हो सका। कृपया नीचे UTR नंबर टाइप करें।");
+        alert("स्क्रीनशॉट स्कैन पूरा नहीं हो सका। कृपया नीचे दिए गए बॉक्स में 12 अंकों का UTR नंबर स्वयं दर्ज करें।");
       }
     }
 
-    // VERIFY PAYEE IS JALAD PRINTERS
+    // 1. UNIVERSAL PAYEE VERIFICATION (ALL PAYMENT APPS & OCR VARIATIONS)
     function verifyMerchantPayee(rawText) {
       if (!rawText) return { ok: true };
       const clean = rawText.split(/\s+/).join(" ");
       
-      const hasJalad = /JALAD/i.test(clean);
-      const hasPrinters = /PRINTERS?/i.test(clean);
-      const hasUpiId = /jalad63675358/i.test(clean) || /barodampay/i.test(clean);
+      // Multi-app & OCR fuzzy matching:
+      // Works for PhonePe, GPay, Paytm, BHIM, Amazon Pay, Baroda mPay, SBI Yono, etc.
+      const hasJalad = /(?:JALAD|IALAD|JAL4D|JALA0)/i.test(clean);
+      const hasPrinters = /(?:PRINTER|PRINT3R|PR1NTER|PRINTERS)/i.test(clean);
+      const hasUpiVpa = /(?:jalad63675358|barodampay|63675358)/i.test(clean);
 
-      if (hasJalad || hasUpiId || (hasPrinters && /JAL/i.test(clean))) {
+      if (hasJalad || hasUpiVpa || (hasPrinters && /JAL/i.test(clean))) {
         return { ok: true };
       }
 
       return {
         ok: false,
-        message: "❌ अमान्य भुगतान प्राप्तकर्ता: स्क्रीनशॉट में 'JALAD PRINTERS' का नाम नहीं मिला! कृपया केवल JALAD PRINTERS (jalad63675358@barodampay) को किए गए ₹" + selectedFee + " के भुगतान का ही स्क्रीनशॉट अपलोड करें।"
+        message: "❌ अमान्य भुगतान प्राप्तकर्ता: स्क्रीनशॉट में 'JALAD PRINTERS' का नाम नहीं मिला! कृपया केवल JALAD PRINTERS (jalad63675358@barodampay) को किए गए भुगतान का ही स्क्रीनशॉट अपलोड करें।"
       };
     }
 
-    // VERIFY EXACT LEVEL-WISE FEE AMOUNT IN SCREENSHOT
+    // 2. UNIVERSAL FEE AMOUNT VERIFICATION (ALL PAYMENT APPS)
     function verifyScreenshotFee(rawText, requiredFee, levelName) {
       if (!rawText) return { ok: true, detectedFee: requiredFee };
       const clean = rawText.split(/\s+/).join(" ");
 
-      const has20Currency = /(?:[₹$zrf\?=₹]|Rs\.?|INR)\s*20(?:\.00)?(?:[^\d]|$)/i.test(clean) || 
-                            /(?:^|[^\d])20\.00(?:[^\d]|$)/.test(clean) ||
-                            /(?:Paid|Debited|Amount|Total)[^\d]{0,8}20(?:\.00)?(?:[^\d]|$)/i.test(clean);
+      // Regex matches: ₹20, ₹ 20, Rs 20, INR 20, 20.00, ?20, Paid 20, Amount 20
+      const has20Currency = /(?:[₹$zrf\?=₹]|Rs\.?|INR)\s*20(?:[\.,]00)?(?:[^\d]|$)/i.test(clean) || 
+                            /(?:^|[^\d])20[\.,]00(?:[^\d]|$)/.test(clean) ||
+                            /(?:Paid|Debited|Amount|Total|Transfer)[^\d]{0,12}20(?:[\.,]00)?(?:[^\d]|$)/i.test(clean);
 
-      const has10Currency = /(?:[₹$zrf\?=₹]|Rs\.?|INR)\s*10(?:\.00)?(?:[^\d]|$)/i.test(clean) || 
-                            /(?:^|[^\d])10\.00(?:[^\d]|$)/.test(clean) ||
-                            /(?:Paid|Debited|Amount|Total)[^\d]{0,8}10(?:\.00)?(?:[^\d]|$)/i.test(clean);
+      // Regex matches: ₹10, ₹ 10, Rs 10, INR 10, 10.00, ?10, Paid 10, Amount 10
+      const has10Currency = /(?:[₹$zrf\?=₹]|Rs\.?|INR)\s*10(?:[\.,]00)?(?:[^\d]|$)/i.test(clean) || 
+                            /(?:^|[^\d])10[\.,]00(?:[^\d]|$)/.test(clean) ||
+                            /(?:Paid|Debited|Amount|Total|Transfer)[^\d]{0,12}10(?:[\.,]00)?(?:[^\d]|$)/i.test(clean);
 
       if (requiredFee === 20) {
         if (has10Currency && !has20Currency) {
@@ -1563,26 +1651,105 @@
       document.getElementById("utrErrorMsg").classList.add("hidden");
     }
 
-    // Robust UTR Extraction Regex Function
+    // 3. UNIVERSAL UTR / TXN NUMBER EXTRACTOR FOR ALL PAYMENT APPS
     function extractUtr(rawText) {
       if (!rawText) return null;
-      const clean = rawText.split(/\s+/).join(" ");
+      let clean = rawText.split(/\s+/).join(" ");
 
-      // 1. Explicit UTR / Ref No pattern
-      const utrMatch = clean.match(/(?:UTR|Ref(?:erence)?\s*(?:No)?|RRN|Txn\s*ID)[:\s#]*([0-9]{12})/i);
-      if (utrMatch && utrMatch[1]) return utrMatch[1];
+      // A. App-specific labeled matches (PhonePe, GPay, Paytm, BHIM, Amazon Pay, Bank apps)
+      const labeledPatterns = [
+        // PhonePe / Universal UTR
+        /(?:UTR|U\.T\.R\.?|UTR\s*No\.?|UTR\s*Number)[:\s#=]*([0-9\s]{12,16})/i,
+        // Google Pay: UPI transaction ID / Google transaction ID
+        /(?:UPI|Google|GPay)\s*(?:Transaction|Txn)\s*ID[:\s#=]*([0-9\s]{12,16})/i,
+        // Paytm / BHIM / Bank Apps: UPI Ref No / UPI Reference / Bank Reference / Ref No / RRN / Journal No
+        /(?:UPI\s*Ref(?:erence)?(?:\s*No\.?)?|Bank\s*Ref(?:erence)?(?:\s*ID|\s*No\.?)?|Ref(?:erence)?\s*(?:No\.?|ID)|RRN|Retrieval\s*Ref(?:erence)?|Journal\s*No\.?|Order\s*ID)[:\s#=]*([0-9\s]{12,16})/i,
+        // Generic Txn ID / Transaction ID with 12 digits
+        /(?:Txn\s*ID|Transaction\s*(?:ID|No\.?))[:\s#=]*([0-9\s]{12,16})/i
+      ];
 
-      // 2. Standalone 12-digit number sequence
-      const numMatches = clean.match(/\b([0-9]{12})\b/g);
-      if (numMatches && numMatches.length > 0) {
-        return numMatches[0];
+      for (const pat of labeledPatterns) {
+        const match = clean.match(pat);
+        if (match && match[1]) {
+          const digitsOnly = match[1].replace(/\D/g, "");
+          if (digitsOnly.length === 12) {
+            return digitsOnly;
+          }
+        }
       }
 
-      // 3. PhonePe Transaction ID (T + 18-25 digits)
+      // B. 12-digit number separated by spaces (e.g. "4333 1298 4567" or "7900 5484 0073")
+      const spaced12Match = clean.match(/\b([0-9]{4}\s+[0-9]{4}\s+[0-9]{4})\b/);
+      if (spaced12Match && spaced12Match[1]) {
+        return spaced12Match[1].replace(/\s/g, "");
+      }
+
+      // C. Standalone 12-digit numeric sequences
+      const all12Matches = clean.match(/\b([0-9]{12})\b/g);
+      if (all12Matches && all12Matches.length > 0) {
+        return all12Matches[0];
+      }
+
+      // D. PhonePe Transaction ID (T + 18-25 digits)
       const ppeMatch = clean.match(/\b(T[0-9]{18,25})\b/i);
       if (ppeMatch && ppeMatch[1]) return ppeMatch[1];
 
       return null;
+    }
+
+    // 4. CANVAS PREPROCESSING FOR SHARP OCR (HANDLES DARK MODE, RESIZING, AND NOISE)
+    function preprocessScreenshotForOcr(file) {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          const objUrl = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            const maxDim = 1200;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Check if dark mode (e.g. PhonePe dark theme)
+            try {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const d = imgData.data;
+              let totalLuma = 0;
+              const step = Math.max(1, Math.floor(d.length / 4000));
+              let samples = 0;
+              for (let i = 0; i < d.length; i += 4 * step) {
+                totalLuma += (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]);
+                samples++;
+              }
+              const avgLuma = totalLuma / samples;
+              // If dark background, invert colors to white background with dark text
+              if (avgLuma < 100) {
+                for (let i = 0; i < d.length; i += 4) {
+                  d[i] = 255 - d[i];
+                  d[i+1] = 255 - d[i+1];
+                  d[i+2] = 255 - d[i+2];
+                }
+                ctx.putImageData(imgData, 0, 0);
+              }
+            } catch (err) {}
+
+            canvas.toBlob((blob) => {
+              resolve(blob || file);
+            }, "image/png");
+          };
+          img.onerror = () => resolve(file);
+          img.src = objUrl;
+        } catch (e) {
+          resolve(file);
+        }
+      });
     }
 
     // UTR Input typing counter
@@ -1673,6 +1840,77 @@
     }
 
     // SUBMIT FINAL APPLICATION FORM
+    
+    // =========================================================================
+    // ADMIN FEE BYPASS (⚡ बिना फीस सीधा नया आवेदन / ऑफलाइन पंजीकरण)
+    // =========================================================================
+    var isAdminBypassActive = false; window.isAdminBypassActive = false;
+
+    function startAdminBypassRegistration(lvl) {
+      isAdminBypassActive = true; window.isAdminBypassActive = true;
+      closeAdminModal();
+
+      if (lvl) {
+        selectedLevel = lvl;
+      }
+      
+      // Auto-generate official exemption reference
+      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+      const exemptRef = `ADMIN-FREE-${randomSuffix}`;
+
+      // Set UTR value
+      const utrInput = document.getElementById("inputUtr");
+      if (utrInput) {
+        utrInput.value = exemptRef;
+        handleUtrInput(utrInput);
+      }
+
+      // Populate Form Fields
+      document.getElementById("verifiedUtrBadge").innerText = exemptRef;
+      document.getElementById("formLevelBadge").innerText = selectedLevel;
+      document.getElementById("formFeeBadge").innerText = "नि:शुल्क (ADMIN BYPASS)";
+      document.getElementById("fieldLevel").value = selectedLevel;
+
+      // Predict Next Application Number
+      const nextNo = peekNextAppNumber(selectedLevel);
+      document.getElementById("autoGenAppNo").innerText = nextNo;
+
+      // Show Admin Exemption Active Banner
+      const bypassBanner = document.getElementById("adminBypassActiveBanner");
+      if (bypassBanner) bypassBanner.classList.remove("hidden");
+
+      // Unlock Candidate Form directly
+      document.getElementById("paymentLockSection").classList.add("hidden");
+      document.getElementById("examFormContainer").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      setTimeout(() => {
+        const nameField = document.getElementById("fieldName");
+        if (nameField) nameField.focus();
+      }, 500);
+
+      alert(`⚡ व्यवस्थापक छूट (ADMIN FEE BYPASS) सक्रिय!
+
+रेफरेंस कोड: ${exemptRef}
+लेवल: ${selectedLevel}
+
+फॉर्म सीधा अनलॉक कर दिया गया है। बिना फीस व बिना UTR के विद्यार्थी का आवेदन दर्ज करें।`);
+    }
+
+    function copyAdminBypassLink() {
+      const base = (window.location.href || "").split("?")[0];
+      const url = `${base}?bypass=Nagji@012`;
+      navigator.clipboard.writeText(url).then(() => {
+        alert(`✅ एडमिन बायपास लिंक कॉपी हो गया है:
+
+${url}
+
+इस लिंक से कोई भी अधिकृत व्यवस्थापक बिना फीस के सीधा आवेदन कर सकता है।`);
+      }).catch(() => {
+        prompt("एडमिन बायपास लिंक कॉपी करें:", url);
+      });
+    }
+
     async function handleFinalSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitForm");
