@@ -185,6 +185,22 @@
           </div>
         </div>
 
+        <!-- LEVEL NOT SELECTED NOTICE (BLOCKS FURTHER STEPS UNTIL LEVEL IS CHOSEN) -->
+        <div id="levelNotSelectedNotice" class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-dashed border-amber-300 text-center space-y-2.5 shadow-sm">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto shadow-inner">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h4 class="text-xs sm:text-sm font-black text-amber-950 uppercase tracking-wide">
+            🔒 पहले परीक्षा स्तर (Level) चुनना अनिवार्य है
+          </h4>
+          <p class="text-xs text-amber-800 max-w-md mx-auto leading-relaxed">
+            बिना परीक्षा स्तर चुने आगे का कोई भी स्टेप नहीं खुलेगा। कृपया सबसे पहले ऊपर दिए गए ड्रॉपडाउन से <strong>Level 1 (₹20), Level 2 (₹20) या Level 3 (₹10)</strong> का चयन करें। स्तर चुनते ही निर्धारित शुल्क, QR कोड एवं रसीद अपलोड सक्रिय हो जाएगा।
+          </p>
+        </div>
+
+        <!-- PAYMENT METHODS & RECEIPT UPLOAD (LOCKED & HIDDEN UNTIL LEVEL IS SELECTED) -->
+        <div id="paymentSectionContainer" class="hidden space-y-4">
+
         <!-- 2. PAYMENT METHODS (SCANNABLE QR & OFFICIAL UPI ID) -->
         <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-blue-50/50 border border-blue-200/90 space-y-4">
           
@@ -275,7 +291,7 @@
               <div>
                 <h3 class="text-xs sm:text-sm font-black text-amber-950 flex items-center gap-1.5">
                   <i data-lucide="camera" class="w-4 h-4 text-amber-600"></i>
-                  <span>पेमेंट स्क्रीनशॉट अपलोड करें (UTR व शुल्क सत्यापन):</span>
+                  <span>पेमेंट रसीद (स्क्रीनशॉट) अपलोड करें — <span class="text-rose-600 font-black animate-pulse">अनिवार्य *</span>:</span>
                 </h3>
                 <p class="text-[11px] text-amber-800 mt-0.5">
                   JALAD PRINTERS को किए गए सफल भुगतान का स्क्रीनशॉट चुनें। सिस्टम UTR, प्राप्तकर्ता व शुल्क स्वतः जाँचेगा।
@@ -354,12 +370,22 @@
             </div>
           </div>
 
-          <!-- MANUAL UTR / TXN ENTRY FALLBACK -->
-          <div class="pt-1 space-y-2">
+          <!-- MANUAL UTR CONFIRMATION (ONLY VISIBLE IF RECEIPT IS UPLOADED & OCR NEEDS UTR CONFIRMATION) -->
+          <div id="manualUtrContainer" class="hidden pt-2 space-y-2.5">
+            <div class="p-3 bg-amber-100/90 rounded-xl border border-amber-300 text-amber-950 text-xs">
+              <div class="flex items-center gap-1.5 font-bold mb-1">
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-700"></i>
+                <span>पेमेंट रसीद सफलतापूर्वक अपलोड हो चुकी है!</span>
+              </div>
+              <p class="text-[11px] text-amber-900">
+                यदि UTR नंबर स्वतः स्कैन नहीं हुआ है, तो कृपया अपनी अपलोड की गई रसीद में से 12 अंकों का <strong>UTR / UPI Ref No</strong> देखकर नीचे दर्ज करें और फॉर्म खोलें:
+              </p>
+            </div>
+
             <div class="flex items-center justify-between">
               <label for="inputUtr" class="text-xs font-bold text-amber-950 uppercase tracking-wider flex items-center gap-1">
                 <i data-lucide="key" class="w-3.5 h-3.5 text-amber-600"></i>
-                <span>12 अंकों का UPI UTR / Transaction No:</span>
+                <span>रसीद से 12 अंकों का UPI UTR / Transaction No:</span>
               </label>
               <span id="utrDigitCounter" class="text-[11px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
                 0 / 12 अंक
@@ -367,7 +393,7 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="inputUtr" maxlength="25" placeholder="उदा. 790054840073 (स्क्रीनशॉट से या स्वयं लिखें)"
+              <input type="text" id="inputUtr" maxlength="25" placeholder="अपलोड रसीद से 12 अंकों का UTR डालें (उदा. 790054840073)"
                 oninput="handleUtrInput(this)"
                 class="flex-1 px-4 py-2.5 rounded-xl border border-amber-300 focus:ring-2 focus:ring-amber-500 font-mono font-bold text-sm sm:text-base tracking-wider text-slate-900 bg-white outline-none">
               
@@ -385,6 +411,8 @@
           </div>
 
         </div>
+
+        </div><!-- End paymentSectionContainer -->
 
       </div>
 
@@ -437,9 +465,10 @@
             <h2 class="text-base sm:text-xl font-bold text-slate-900 uppercase">
               GK EXAMINATION <span class="dynExamYear">2026-27</span> - ONLINE REGISTRATION
             </h2>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-1">
-              NOTE: सभी जानकारी केवल <strong>अंग्रेजी के बड़े अक्षरों (CAPITAL LETTERS)</strong> में ही दर्ज होगी।
-            </p>
+            <div class="mt-2 p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 text-xs font-bold flex items-center gap-2 shadow-sm">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span>⚠️ <strong>अनिवार्य नियम:</strong> फॉर्म में सभी जानकारी केवल <strong>अंग्रेजी के बड़े अक्षरों (A-Z CAPITAL LETTERS)</strong> में ही दर्ज करें। हिंदी या अन्य किसी भाषा के अक्षर स्वीकार नहीं किए जाएंगे।</span>
+            </div>
           </div>
 
           <form id="gkExamForm" onsubmit="handleFinalSubmit(event)" class="space-y-4">
@@ -458,9 +487,10 @@
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldName">
                 2. NAME (परीक्षार्थी का नाम) <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="fieldName" required placeholder="FULL NAME IN CAPITAL LETTERS" 
+              <input type="text" id="fieldName" required placeholder="FULL NAME IN CAPITAL LETTERS ONLY" 
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
-                oninput="this.value = this.value.toUpperCase()">
+                oninput="sanitizeEnglishCaps(this, 'nameLangError', 'परीक्षार्थी का नाम')">
+              <p id="nameLangError" class="hidden text-xs font-bold text-rose-600 mt-1 flex items-center gap-1"></p>
             </div>
 
             <!-- 3. FATHER / HUSBAND NAME -->
@@ -468,9 +498,10 @@
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldFather">
                 3. FATHER / HUSBAND'S NAME <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="fieldFather" required placeholder="FATHER OR HUSBAND'S NAME IN CAPITAL"
+              <input type="text" id="fieldFather" required placeholder="FATHER OR HUSBAND'S NAME IN CAPITAL ONLY"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
-                oninput="this.value = this.value.toUpperCase()">
+                oninput="sanitizeEnglishCaps(this, 'fatherLangError', 'पिता/पति का नाम')">
+              <p id="fatherLangError" class="hidden text-xs font-bold text-rose-600 mt-1 flex items-center gap-1"></p>
             </div>
 
             <!-- 4. MOTHER'S NAME -->
@@ -478,9 +509,10 @@
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" for="fieldMother">
                 4. MOTHER'S NAME <span class="text-rose-500">*</span>
               </label>
-              <input type="text" id="fieldMother" required placeholder="MOTHER'S NAME IN CAPITAL"
+              <input type="text" id="fieldMother" required placeholder="MOTHER'S NAME IN CAPITAL ONLY"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
-                oninput="this.value = this.value.toUpperCase()">
+                oninput="sanitizeEnglishCaps(this, 'motherLangError', 'माता का नाम')">
+              <p id="motherLangError" class="hidden text-xs font-bold text-rose-600 mt-1 flex items-center gap-1"></p>
             </div>
 
             <!-- 5. DATE OF BIRTH -->
@@ -1174,6 +1206,9 @@
     // Current State
     var selectedLevel = ""; window.selectedLevel = "";
     var selectedFee = 0; window.selectedFee = 0;
+    var hasUploadedReceipt = false; window.hasUploadedReceipt = false;
+    var uploadedReceiptBase64 = ""; window.uploadedReceiptBase64 = "";
+    var uploadedReceiptFileName = ""; window.uploadedReceiptFileName = "";
     let activeQrMode = "auto"; // "auto" or "merchant"
 
     function getSettings() {
@@ -1341,9 +1376,11 @@
     function updateLevelUI() {
       const infoBar = document.getElementById("activeLevelInfoBar");
       const checkIcon = document.getElementById("levelSelectedCheckIcon");
+      const paySection = document.getElementById("paymentSectionContainer");
+      const levelNotice = document.getElementById("levelNotSelectedNotice");
 
       if (!selectedLevel) {
-        // UNSELECTED STATE
+        // UNSELECTED STATE: HIDE PAYMENT & RECEIPT, SHOW LEVEL NOTICE
         const dd = document.getElementById("levelSelectDropdown");
         if (dd && dd.value) dd.value = "";
         document.getElementById("activeLevelText").innerText = "कृपया ऊपर ड्रॉपडाउन से अपना स्तर चुनें";
@@ -1359,11 +1396,17 @@
           checkIcon.classList.remove("text-emerald-600");
           checkIcon.classList.add("text-amber-600");
         }
+        if (paySection) paySection.classList.add("hidden");
+        if (levelNotice) levelNotice.classList.remove("hidden");
         updateQrImage();
         updateClassDropdown("");
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         return;
       }
+
+      // WHEN LEVEL IS SELECTED: UNLOCK PAYMENT & RECEIPT SECTION
+      if (paySection) paySection.classList.remove("hidden");
+      if (levelNotice) levelNotice.classList.add("hidden");
 
       // Info Bar Active
       if (infoBar) {
@@ -1385,7 +1428,7 @@
       // Update QR Code Image & Class Dropdown based on Level
       updateQrImage();
       updateClassDropdown(selectedLevel);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
@@ -1609,7 +1652,7 @@
       if (!file) return;
 
       if (!selectedLevel || !selectedFee) {
-        alert("⚠️ कृपया स्क्रीनशॉट अपलोड करने से पहले ऊपर दिए गए ड्रॉपडाउन से अपना परीक्षा स्तर (Level) चुनें!");
+        alert("⚠️ कृपया स्क्रीनशॉट अपलोड करने से पहले ऊपर दिए गए ड्रॉपडाउन से अपना परीक्षा स्तर (Level 1, 2 या 3) चुनें!");
         e.target.value = "";
         const dd = document.getElementById("levelSelectDropdown");
         if (dd) {
@@ -1618,6 +1661,14 @@
         }
         return;
       }
+
+      // Read file into Base64 for receipt verification & slip preview
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        uploadedReceiptBase64 = evt.target.result;
+        uploadedReceiptFileName = file.name;
+      };
+      reader.readAsDataURL(file);
 
       const uploadPrompt = document.getElementById("uploadPromptState");
       const ocrState = document.getElementById("ocrScanningState");
@@ -1680,6 +1731,8 @@
           progressBar.style.width = "0%";
           ocrState.classList.add("hidden");
           uploadPrompt.classList.remove("hidden");
+          hasUploadedReceipt = false;
+          uploadedReceiptBase64 = "";
           showUtrError(payeeCheck.message);
           alert(payeeCheck.message);
           return;
@@ -1691,10 +1744,16 @@
           progressBar.style.width = "0%";
           ocrState.classList.add("hidden");
           uploadPrompt.classList.remove("hidden");
+          hasUploadedReceipt = false;
+          uploadedReceiptBase64 = "";
           showUtrError(feeCheck.message);
           alert(feeCheck.message);
           return;
         }
+
+        // Mark receipt as genuinely uploaded & verified!
+        hasUploadedReceipt = true;
+        window.hasUploadedReceipt = true;
 
         // 3. EXTRACT 12-DIGIT UTR / TXN NUMBER (FROM ANY PAYMENT APP)
         const detectedUtr = extractUtr(text);
@@ -1714,17 +1773,29 @@
           }, 800);
 
         } else {
+          // Payee & Fee are verified for JALAD PRINTERS, but OCR missed 12 digits
           ocrState.classList.add("hidden");
-          uploadPrompt.classList.remove("hidden");
-          alert(`✅ प्राप्तकर्ता (JALAD PRINTERS) एवं शुल्क (₹${selectedFee}) सही है, लेकिन UTR नंबर साफ नहीं दिखा। कृपया नीचे 12 अंकों का UTR नंबर स्वयं दर्ज करें।`);
+          ocrSuccess.classList.remove("hidden");
+          document.getElementById("detectedUtrBadge").innerText = `JALAD PRINTERS को ₹${selectedFee} भुगतान रसीद अपलोड हो गई है`;
+
+          // Show manual UTR entry ONLY NOW because genuine receipt is uploaded
+          const manualContainer = document.getElementById("manualUtrContainer");
+          if (manualContainer) manualContainer.classList.remove("hidden");
+          alert(`✅ प्राप्तकर्ता (JALAD PRINTERS) एवं शुल्क (₹${selectedFee}) की रसीद सफलतापूर्वक अपलोड हो गई है!
+
+कृपया रसीद में देखकर 12 अंकों का UTR नंबर नीचे दिए गए बॉक्स में दर्ज करें और 'सत्यापित करें' दबाएं।`);
         }
 
       } catch (err) {
         clearTimeout(safetyTimer);
         console.error("OCR Scan Error:", err);
         ocrState.classList.add("hidden");
-        uploadPrompt.classList.remove("hidden");
-        alert("स्क्रीनशॉट स्कैन पूरा नहीं हो सका। कृपया नीचे दिए गए बॉक्स में 12 अंकों का UTR नंबर स्वयं दर्ज करें।");
+        // Screenshot was uploaded
+        hasUploadedReceipt = true;
+        window.hasUploadedReceipt = true;
+        const manualContainer = document.getElementById("manualUtrContainer");
+        if (manualContainer) manualContainer.classList.remove("hidden");
+        alert("✅ पेमेंट रसीद अपलोड हो गई है। कृपया अपनी रसीद में से 12 अंकों का UTR नंबर नीचे दर्ज करें और फॉर्म खोलें।");
       }
     }
 
@@ -1897,6 +1968,31 @@
       });
     }
 
+    // ENGLISH CAPITAL LETTERS STRICT SANITIZER & ERROR DISPLAY
+    function sanitizeEnglishCaps(input, errorElementId, fieldLabel) {
+      const original = input.value;
+      const upper = original.toUpperCase();
+      
+      // Check if any non-English character exists (anything outside A-Z, space, dot)
+      const hasInvalidLang = /[^A-Z\s\.]/.test(upper);
+      const errEl = document.getElementById(errorElementId);
+
+      if (hasInvalidLang) {
+        if (errEl) {
+          errEl.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i> <span>${fieldLabel} में केवल <strong>अंग्रेजी के बड़े अक्षर (A-Z CAPITAL)</strong> ही मान्य हैं! हिंदी या अन्य भाषा स्वीकार्य नहीं है।</span>`;
+          errEl.classList.remove("hidden");
+          if (window.lucide) lucide.createIcons();
+        }
+        // Remove non-English characters
+        input.value = upper.replace(/[^A-Z\s\.]/g, '');
+      } else {
+        input.value = upper;
+        if (errEl) {
+          errEl.classList.add("hidden");
+        }
+      }
+    }
+
     // UTR Input typing counter
     function handleUtrInput(input) {
       const val = input.value.trim();
@@ -1911,27 +2007,49 @@
       }
     }
 
-    // VERIFY UTR & UNLOCK FORM
+    // VERIFY UTR & UNLOCK FORM (STRICT CHECKS: LEVEL + MANDATORY RECEIPT + VALID UTR)
     function verifyAndUnlockForm() {
+      // 1. STRICT LEVEL CHECK: Must not be empty
+      if (!selectedLevel || !selectedFee) {
+        alert("⚠️ कृपया सबसे पहले ऊपर दिए गए ड्रॉपडाउन से अपना परीक्षा स्तर (Level 1, 2 या 3) चुनें!");
+        const dd = document.getElementById("levelSelectDropdown");
+        if (dd) {
+          dd.focus();
+          dd.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+
+      // 2. STRICT RECEIPT UPLOAD CHECK: Receipt screenshot is MANDATORY
+      if (!hasUploadedReceipt && !isAdminBypassActive) {
+        alert("⚠️ पेमेंट रसीद (स्क्रीनशॉट) अपलोड करना अनिवार्य है!\n\nबिना रसीद अपलोड किए फॉर्म नहीं खुलेगा। कृपया पहले JALAD PRINTERS को किए गए सफल भुगतान का स्क्रीनशॉट अपलोड करें।");
+        const fileInput = document.getElementById("paymentScreenshotInput");
+        if (fileInput) fileInput.click();
+        return;
+      }
+
+      // 3. STRICT UTR CHECK: Must be 10-25 characters
       const utrInput = document.getElementById("inputUtr");
-      const utrVal = utrInput.value.trim().toUpperCase();
+      const utrVal = utrInput ? utrInput.value.trim().toUpperCase() : "";
       const errEl = document.getElementById("utrErrorMsg");
 
       if (utrVal.length < 10) {
-        errEl.classList.remove("hidden");
+        if (errEl) errEl.classList.remove("hidden");
         document.getElementById("utrErrorText").innerText = "कृपया सही 12 अंकों का UTR / Transaction नंबर दर्ज करें।";
+        alert("कृपया सही 12 अंकों का UTR / Transaction नंबर दर्ज करें।");
         return;
       }
 
-      // Check anti-duplicate UTR
+      // 4. ANTI-DUPLICATE UTR CHECK
       const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
       if (usedUtrs.includes(utrVal)) {
-        errEl.classList.remove("hidden");
+        if (errEl) errEl.classList.remove("hidden");
         document.getElementById("utrErrorText").innerText = "यह UTR नंबर पहले ही किसी अन्य आवेदन में उपयोग किया जा चुका है!";
+        alert("यह UTR नंबर पहले ही किसी अन्य आवेदन में उपयोग किया जा चुका है!");
         return;
       }
 
-      errEl.classList.add("hidden");
+      if (errEl) errEl.classList.add("hidden");
 
       // Transfer data to Form
       document.getElementById("verifiedUtrBadge").innerText = utrVal;
@@ -1993,12 +2111,30 @@
     var isAdminBypassActive = false; window.isAdminBypassActive = false;
 
     function startAdminBypassRegistration(lvl) {
-      isAdminBypassActive = true; window.isAdminBypassActive = true;
       closeAdminModal();
 
       if (lvl) {
         selectedLevel = lvl;
       }
+
+      if (!selectedLevel) {
+        const choice = prompt("कृपया परीक्षा स्तर चुनें:\n1. LEVEL-1 (12th ABOVE) - ₹20\n2. LEVEL-2 (CLASS 9-12) - ₹20\n3. LEVEL-3 (CLASS 5-8) - ₹10\n\n1, 2 या 3 लिखें:", "1");
+        if (choice === "2") {
+          selectedLevel = "LEVEL-2 (CLASS 9-12)";
+          selectedFee = 20;
+        } else if (choice === "3") {
+          selectedLevel = "LEVEL-3 (CLASS 5-8)";
+          selectedFee = 10;
+        } else {
+          selectedLevel = "LEVEL-1 (12th ABOVE)";
+          selectedFee = 20;
+        }
+      }
+
+      isAdminBypassActive = true; 
+      window.isAdminBypassActive = true;
+      hasUploadedReceipt = true;
+      window.hasUploadedReceipt = true;
       
       // Auto-generate official exemption reference
       const randomSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -2062,19 +2198,64 @@ ${url}
       e.preventDefault();
       const btn = document.getElementById("btnSubmitForm");
       const btnText = document.getElementById("btnSubmitText");
+
+      // 1. STRICT LEVEL CHECK
+      if (!selectedLevel || !selectedFee) {
+        alert("⚠️ कृपया सबसे पहले अपना परीक्षा स्तर (Level 1, 2 या 3) चुनें!");
+        return;
+      }
+
+      // 2. STRICT RECEIPT UPLOAD CHECK
+      const utr = document.getElementById("verifiedUtrBadge").innerText.trim();
+      if (!hasUploadedReceipt && !isAdminBypassActive && utr !== "ADMIN_BYPASS_NO_UTR" && !utr.startsWith("ADMIN-FREE")) {
+        alert("⚠️ पेमेंट रसीद (स्क्रीनशॉट) अपलोड करना अनिवार्य है!");
+        return;
+      }
+
+      // 3. STRICT UTR CHECK
+      if (!utr || utr.length < 10) {
+        alert("⚠️ मान्य 12 अंकों का UTR नंबर आवश्यक है!");
+        return;
+      }
+
       btn.disabled = true;
       btnText.innerText = "आवेदन सबमिट हो रहा है एवं PDF तैयार हो रही है...";
 
       const cfg = getSettings();
       const level = selectedLevel;
       const finalAppNo = incrementAppNumber(level);
-      const utr = document.getElementById("verifiedUtrBadge").innerText;
 
       const name = document.getElementById("fieldName").value.trim().toUpperCase();
       const father = document.getElementById("fieldFather").value.trim().toUpperCase();
       const mother = document.getElementById("fieldMother").value.trim().toUpperCase();
       const dob = document.getElementById("fieldDob").value;
       const studentClass = document.getElementById("fieldClass").value.trim().toUpperCase();
+
+      // STRICT VALIDATION: ONLY ENGLISH CAPITAL LETTERS ACCEPTED (NO HINDI / OTHER LANGUAGES)
+      const englishCapsRegex = /^[A-Z\s\.]+$/;
+      if (!name || !englishCapsRegex.test(name)) {
+        alert("⚠️ परीक्षार्थी का नाम (Candidate's Name) केवल अंग्रेजी के बड़े अक्षरों (A-Z CAPITAL LETTERS) में ही दर्ज करें!\n\nहिंदी या अन्य कोई भाषा स्वीकार्य नहीं है।");
+        document.getElementById("fieldName").focus();
+        btn.disabled = false;
+        btnText.innerText = "आवेदन सबमिट करें एवं PDF रसीद प्राप्त करें";
+        return;
+      }
+
+      if (!father || !englishCapsRegex.test(father)) {
+        alert("⚠️ पिता/पति का नाम (Father/Husband's Name) केवल अंग्रेजी के बड़े अक्षरों (A-Z CAPITAL LETTERS) में ही दर्ज करें!\n\nहिंदी या अन्य कोई भाषा स्वीकार्य नहीं है।");
+        document.getElementById("fieldFather").focus();
+        btn.disabled = false;
+        btnText.innerText = "आवेदन सबमिट करें एवं PDF रसीद प्राप्त करें";
+        return;
+      }
+
+      if (!mother || !englishCapsRegex.test(mother)) {
+        alert("⚠️ माता का नाम (Mother's Name) केवल अंग्रेजी के बड़े अक्षरों (A-Z CAPITAL LETTERS) में ही दर्ज करें!\n\nहिंदी या अन्य कोई भाषा स्वीकार्य नहीं है।");
+        document.getElementById("fieldMother").focus();
+        btn.disabled = false;
+        btnText.innerText = "आवेदन सबमिट करें एवं PDF रसीद प्राप्त करें";
+        return;
+      }
 
       if (!studentClass) {
         alert("कृपया अपनी सही कक्षा अथवा शैक्षणिक योग्यता का चयन करें!");
