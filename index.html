@@ -101,19 +101,7 @@
     </div>
   </header>
 
-  <!-- Navigation Bar (Tabs) -->
-  <div class="max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4 no-print">
-    <div class="flex bg-white rounded-2xl p-1 shadow-sm border border-slate-200">
-      <button id="navApplyBtn" type="button" onclick="switchTab('applyTab')" class="flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
-        <i data-lucide="edit-3" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-        <span>1. ऑनलाइन आवेदन</span>
-      </button>
-      <button id="navVerifyBtn" type="button" onclick="switchTab('verifyTab')" class="flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5">
-        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-        <span>2. WhatsApp से रसीद</span>
-      </button>
-    </div>
-  </div>
+
 
   <main class="max-w-3xl mx-auto px-3 sm:px-4 mt-4 sm:mt-5">
 
@@ -605,6 +593,14 @@
     <!-- ========================================================== -->
     <div id="verifyTab" class="hidden space-y-4 sm:space-y-6">
       
+      <!-- Back to Apply Form Button -->
+      <div class="no-print">
+        <button type="button" onclick="switchTab('applyTab')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold shadow-sm border border-slate-200 flex items-center gap-2 transition active:scale-95">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-600"></i>
+          <span>← वापस ऑनलाइन आवेदन फॉर्म पर जाएं (Back to Form)</span>
+        </button>
+      </div>
+
       <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200">
         <div class="text-center max-w-md mx-auto space-y-2">
           <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
@@ -2273,17 +2269,18 @@ ${url}
       const navVerify = document.getElementById("navVerifyBtn");
 
       if (tabId === "applyTab") {
-        applyTab.classList.remove("hidden");
-        verifyTab.classList.add("hidden");
-        navApply.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm";
-        navVerify.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5";
+        if (applyTab) applyTab.classList.remove("hidden");
+        if (verifyTab) verifyTab.classList.add("hidden");
+        if (navApply) navApply.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm";
+        if (navVerify) navVerify.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5";
       } else {
-        applyTab.classList.add("hidden");
-        verifyTab.classList.remove("hidden");
-        navVerify.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm";
-        navApply.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5";
+        if (applyTab) applyTab.classList.add("hidden");
+        if (verifyTab) verifyTab.classList.remove("hidden");
+        if (navVerify) navVerify.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm";
+        if (navApply) navApply.className = "flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5";
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // WHATSAPP SHARE
