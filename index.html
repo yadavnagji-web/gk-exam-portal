@@ -1238,24 +1238,40 @@
 
     // REAL-TIME CLOUD CONFIG SYNC ACROSS ALL DEVICES
     async function fetchLiveCloudConfig() {
+      // 1. Layer 1: Fetch config.json directly from GitHub Pages (Instant across all mobiles worldwide)
+      try {
+        const localRes = await fetch(`./config.json?t=${Date.now()}`);
+        if (localRes.ok) {
+          const localData = await localRes.json();
+          if (localData && typeof localData === "object") {
+            applyCloudConfig(localData);
+          }
+        }
+      } catch (err) {
+        console.log("Local config fetch note:", err);
+      }
+
+      // 2. Layer 2: Fetch dynamic live config from Google Apps Script Webhook
       const cfg = getSettings();
       const webhook = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
       
-      // 1. Direct fetch with JSON
       try {
         const res = await fetch(`${webhook}?action=getConfig&t=${Date.now()}`);
         if (res.ok) {
-          const cloudData = await res.json();
-          if (cloudData && typeof cloudData === "object") {
-            applyCloudConfig(cloudData);
-            return;
+          const text = await res.text();
+          if (text && text.trim().startsWith("{")) {
+            const cloudData = JSON.parse(text);
+            if (cloudData && typeof cloudData === "object" && (cloudData.examYear || cloudData.deadline !== undefined)) {
+              applyCloudConfig(cloudData);
+              return;
+            }
           }
         }
       } catch (err) {
         console.log("Direct cloud fetch note:", err);
       }
 
-      // 2. JSONP fallback (works across all browsers and iframes without CORS restrictions)
+      // 3. JSONP fallback (for cross-origin Apps Script)
       try {
         const s = document.createElement("script");
         s.src = `${webhook}?action=getConfig&callback=onCloudConfigLoaded&t=${Date.now()}`;
