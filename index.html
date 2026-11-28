@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>सामान्य ज्ञान प्रतियोगिता 2026-27 | GK Examination Portal</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,6 +19,16 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Mobile-optimized touch inputs */
+    input, select, textarea, button {
+      font-size: 15px !important;
+    }
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
+      }
     }
     @media print {
       body * { visibility: hidden; }
@@ -30,60 +40,75 @@
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 antialiased pb-16">
 
-  <!-- Header Banner -->
-  <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-lg no-print">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold text-2xl text-amber-300 shadow-inner">
-          <i data-lucide="award" class="w-7 h-7"></i>
+  <!-- Mobile-Optimized Header -->
+  <header class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shadow-lg no-print sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      
+      <!-- Logo & Title -->
+      <div class="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center font-bold text-xl text-amber-300 shadow-inner shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base md:text-lg font-black tracking-tight uppercase leading-tight">GK EXAMINATION 2026-27</h1>
+            <p class="text-[11px] sm:text-xs text-blue-200">वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</p>
+          </div>
         </div>
-        <div class="text-center sm:text-left">
-          <h1 class="text-lg md:text-xl font-extrabold tracking-tight uppercase">सामान्य ज्ञान प्रतियोगिता (GK EXAM 2026-27)</h1>
-          <p class="text-xs text-blue-200">वागड़ चौरासी सामान्य ज्ञान परीक्षा ऑनलाइन आवेदन पोर्टल</p>
-        </div>
+
+        <!-- WhatsApp Share Button on Mobile Header -->
+        <button type="button" onclick="shareOnWhatsApp()" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow flex items-center gap-1">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>शेयर</span>
+        </button>
       </div>
       
-      <!-- Top Action Buttons -->
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="switchTab('verifyTab')" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-md transition flex items-center gap-1.5">
-          <i data-lucide="search" class="w-3.5 h-3.5"></i>
-          <span>आवेदन जांचें (WhatsApp)</span>
+      <!-- Top Action Buttons (Desktop & Tablet) -->
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end pt-1 sm:pt-0 border-t sm:border-0 border-white/10">
+        <!-- WhatsApp Share Button (Desktop) -->
+        <button type="button" onclick="shareOnWhatsApp()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition items-center gap-1.5">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>व्हाट्सएप पर शेयर करें</span>
         </button>
-        <button type="button" onclick="openAdminModal()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 flex items-center gap-1.5 transition text-amber-300">
+        <button type="button" onclick="switchTab('verifyTab')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-md transition flex items-center justify-center gap-1">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>आवेदन जांचें</span>
+        </button>
+        <button type="button" onclick="openAdminModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 flex items-center justify-center gap-1 transition text-amber-300">
           <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>एडमिन डैशबोर्ड</span>
+          <span>एडमिन</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Navigation Bar (Tabs) -->
-  <div class="max-w-3xl mx-auto px-4 mt-4 no-print">
-    <div class="flex bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200">
-      <button id="navApplyBtn" type="button" onclick="switchTab('applyTab')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm">
-        <i data-lucide="edit-3" class="w-4 h-4"></i>
-        <span>1. नया ऑनलाइन आवेदन</span>
+  <div class="max-w-3xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4 no-print">
+    <div class="flex bg-white rounded-2xl p-1 shadow-sm border border-slate-200">
+      <button id="navApplyBtn" type="button" onclick="switchTab('applyTab')" class="flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+        <i data-lucide="edit-3" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+        <span>1. नया आवेदन</span>
       </button>
-      <button id="navVerifyBtn" type="button" onclick="switchTab('verifyTab')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-2">
-        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-        <span>2. WhatsApp से सत्यापन / PDF रसीद</span>
+      <button id="navVerifyBtn" type="button" onclick="switchTab('verifyTab')" class="flex-1 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-600 transition flex items-center justify-center gap-1.5">
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+        <span>2. WhatsApp से रसीद</span>
       </button>
     </div>
   </div>
 
-  <main class="max-w-3xl mx-auto px-4 mt-5">
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 mt-4 sm:mt-5">
 
     <!-- PORTAL CLOSED BANNER -->
-    <div id="portalClosedBanner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-6 md:p-8 text-center space-y-3 shadow-lg">
-      <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
-        <i data-lucide="alert-octagon" class="w-8 h-8"></i>
+    <div id="portalClosedBanner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-3xl p-5 sm:p-8 text-center space-y-3 shadow-lg">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+        <i data-lucide="alert-octagon" class="w-7 h-7 sm:w-8 sm:h-8"></i>
       </div>
-      <h2 class="text-xl md:text-2xl font-black text-rose-900">आवेदन प्रक्रिया समाप्त हो चुकी है (REGISTRATION CLOSED)</h2>
-      <p id="portalClosedMsg" class="text-xs md:text-sm text-rose-700 max-w-md mx-auto leading-relaxed">
+      <h2 class="text-lg sm:text-2xl font-black text-rose-900">आवेदन प्रक्रिया समाप्त हो चुकी है (REGISTRATION CLOSED)</h2>
+      <p id="portalClosedMsg" class="text-xs sm:text-sm text-rose-700 max-w-md mx-auto leading-relaxed">
         निर्धारित अंतिम तिथि एवं समय समाप्त हो चुका है। अब नए आवेदन स्वीकार नहीं किए जा रहे हैं।
       </p>
       <div class="pt-2">
-        <button type="button" onclick="switchTab('verifyTab')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition inline-flex items-center gap-2">
+        <button type="button" onclick="switchTab('verifyTab')" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow transition inline-flex items-center justify-center gap-2">
           <i data-lucide="search" class="w-4 h-4"></i>
           <span>पूर्व भरे आवेदन की स्थिति देखें या PDF रसीद डाउनलोड करें</span>
         </button>
@@ -94,37 +119,41 @@
     <!-- ======================================================== -->
     <!-- TAB 1: APPLY ONLINE (PAY FIRST -> FILL FORM)             -->
     <!-- ======================================================== -->
-    <div id="applyTab" class="space-y-6">
+    <div id="applyTab" class="space-y-4 sm:space-y-6">
 
       <!-- STEP 1: PAYMENT LOCK SECTION -->
-      <div id="paymentLockSection" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+      <div id="paymentLockSection" class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200">
         
         <div class="text-center max-w-md mx-auto space-y-2">
           <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i> स्टेप 1: परीक्षा शुल्क भुगतान
           </span>
-          <h2 class="text-xl md:text-2xl font-black text-slate-900">निर्धारित परीक्षा शुल्क: ₹10 मात्र</h2>
+          <h2 class="text-lg sm:text-2xl font-black text-slate-900">निर्धारित परीक्षा शुल्क: ₹10 मात्र</h2>
           <p class="text-xs text-slate-600">
             फॉर्म खोलने के लिए नीचे दिए गए डिजिटल QR कोड पर <strong class="text-blue-700 font-bold">₹10 का भुगतान करें</strong> और 12 अंकों का UTR नंबर दर्ज करें।
           </p>
-          <div id="portalDeadlineNotice" class="text-[11px] font-bold text-amber-700 bg-amber-50 py-1 px-3 rounded-full inline-block border border-amber-200"></div>
+
+          <!-- DYNAMIC LAST DATE NOTICE (UPDATED DIRECTLY FROM DASHBOARD) -->
+          <div id="portalDeadlineNotice" class="text-[11px] sm:text-xs font-bold text-amber-800 bg-amber-50 py-1.5 px-3.5 rounded-full inline-block border border-amber-300 shadow-sm">
+            ⏳ आवेदन प्रारंभ हैं
+          </div>
         </div>
 
         <!-- 100% HD SCANNABLE QR CODE STAND -->
-        <div class="mt-6 p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-blue-50/40 border border-blue-200/80 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
+        <div class="mt-5 sm:mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-blue-50/40 border border-blue-200/80 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 shadow-sm">
           
-          <div class="flex flex-col items-center justify-center text-center">
-            <div class="bg-white p-3.5 rounded-2xl border-2 border-slate-900 shadow-xl flex flex-col items-center text-center w-56 relative group">
+          <div class="flex flex-col items-center justify-center text-center w-full sm:w-auto">
+            <div class="bg-white p-3 sm:p-3.5 rounded-2xl border-2 border-slate-900 shadow-xl flex flex-col items-center text-center w-52 sm:w-56 relative group">
               <div class="flex items-center justify-between w-full border-b border-slate-200 pb-1.5 mb-2 px-1">
                 <span class="text-[11px] font-black tracking-wider text-blue-900">BHIM</span>
                 <span class="text-[11px] font-black tracking-wider text-emerald-700">UPI ▶</span>
               </div>
 
-              <div class="w-44 h-44 bg-white p-1 rounded-lg flex items-center justify-center">
+              <div class="w-40 h-40 sm:w-44 sm:h-44 bg-white p-1 rounded-lg flex items-center justify-center">
                 <img id="mainQrImage" src="data:image/png;base64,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" alt="JALAD PRINTERS High Contrast Scannable QR" class="w-full h-full object-contain">
               </div>
 
-              <div class="mt-2.5 pt-1.5 border-t border-slate-200 w-full">
+              <div class="mt-2 pt-1.5 border-t border-slate-200 w-full">
                 <h4 class="text-xs font-black text-slate-900 tracking-tight">JALAD PRINTERS</h4>
                 <p class="text-[10px] font-mono text-slate-500 truncate select-all">jalad63675358@barodampay</p>
               </div>
@@ -147,10 +176,10 @@
             </p>
           </div>
 
-          <div class="flex-1 w-full space-y-3.5">
+          <div class="flex-1 w-full space-y-3">
             <div>
               <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">आधिकारिक UPI ID:</span>
-              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
                 <input type="text" id="displayUpiId" value="jalad63675358@barodampay" readonly class="bg-transparent text-xs sm:text-sm font-mono font-bold text-slate-800 flex-1 outline-none select-all">
                 <button type="button" onclick="copyUPI()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-sm">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -159,6 +188,7 @@
               </div>
             </div>
 
+            <!-- Mobile Payment Buttons (Full width on mobile) -->
             <div>
               <span class="text-xs font-bold text-slate-600 block mb-1">मोबाइल से 1-क्लिक में ₹10 पे करें:</span>
               <div class="grid grid-cols-2 gap-2">
@@ -171,18 +201,20 @@
               </div>
             </div>
 
-            <div class="p-3 bg-white rounded-xl border border-blue-200/80 text-xs text-slate-600 leading-relaxed">
-              💡 <strong>भुगतान प्रक्रिया:</strong> ₹10 पे करने के बाद आपको ऐप में <strong>12 अंकों का UPI Ref No / UTR</strong> दिखाई देगा, उसे नीचे दर्ज करें।
-            </div>
+            <!-- Share Portal Button on Payment Card -->
+            <button type="button" onclick="shareOnWhatsApp()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>📲 अपने दोस्तों व ग्रुप्स में शेयर करें (Share on WhatsApp)</span>
+            </button>
           </div>
         </div>
 
         <!-- UTR Entry -->
-        <div class="mt-6 p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-3">
+        <div class="mt-5 sm:mt-6 p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-3">
           <div class="flex items-center justify-between">
             <label for="inputUtr" class="text-xs font-bold text-amber-950 uppercase tracking-wider flex items-center gap-1">
               <i data-lucide="key" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>12 अंकों का UPI Ref No. / UTR नंबर दर्ज करें:</span>
+              <span>12 अंकों का UPI UTR नंबर दर्ज करें:</span>
             </label>
             <span id="utrDigitCounter" class="text-[11px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">
               0 / 12 अंक
@@ -195,7 +227,7 @@
               class="flex-1 px-4 py-2.5 rounded-xl border border-amber-300 focus:ring-2 focus:ring-amber-500 font-mono font-bold text-base tracking-widest text-slate-900 bg-white outline-none">
             
             <button type="button" onclick="verifyAndUnlockForm()"
-              class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px]">
               <i data-lucide="unlock" class="w-4 h-4"></i>
               <span>सत्यापित करें एवं फॉर्म खोलें</span>
             </button>
@@ -211,11 +243,11 @@
 
 
       <!-- STEP 2: UNLOCKED EXAM REGISTRATION FORM -->
-      <div id="examFormContainer" class="hidden space-y-6">
+      <div id="examFormContainer" class="hidden space-y-5 sm:space-y-6">
         
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow shrink-0">
               <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
             </div>
             <div>
@@ -226,14 +258,14 @@
             </div>
           </div>
           <span class="text-xs font-mono font-bold text-indigo-700 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-auto">
-            अनुमानित क्रमांक: <span id="autoGenAppNo" class="text-base text-blue-700">--</span>
+            अनुमानित क्रमांक: <span id="autoGenAppNo" class="text-sm sm:text-base text-blue-700">--</span>
           </span>
         </div>
 
-        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
-          <div class="border-b border-slate-100 pb-3 mb-6">
-            <h2 class="text-xl font-bold text-slate-900 uppercase">GK EXAMINATION 2026-27 - ONLINE REGISTRATION</h2>
-            <p class="text-xs text-slate-500 mt-1">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200">
+          <div class="border-b border-slate-100 pb-3 mb-5">
+            <h2 class="text-base sm:text-xl font-bold text-slate-900 uppercase">GK EXAMINATION 2026-27 - ONLINE REGISTRATION</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-1">
               NOTE: सभी जानकारी केवल <strong>अंग्रेजी के बड़े अक्षरों (CAPITAL LETTERS)</strong> में ही दर्ज होगी।
             </p>
           </div>
@@ -241,12 +273,12 @@
           <form id="gkExamForm" onsubmit="handleFinalSubmit(event)" class="space-y-4">
             
             <!-- 1. SELECT LEVEL -->
-            <div class="p-3.5 bg-blue-50/60 rounded-2xl border border-blue-200">
+            <div class="p-3 sm:p-3.5 bg-blue-50/60 rounded-xl sm:rounded-2xl border border-blue-200">
               <label class="block text-xs font-bold text-blue-950 uppercase tracking-wider mb-1" for="fieldLevel">
                 1. SELECT LEVEL (परीक्षा स्तर चुनें) <span class="text-rose-500">*</span>
               </label>
               <select id="fieldLevel" required onchange="handleLevelChange(this.value)"
-                class="w-full px-4 py-2.5 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-bold outline-none bg-white uppercase">
                 <option value="">-- CHOOSE LEVEL --</option>
                 <option value="LEVEL-1 (12th ABOVE)">LEVEL-1 (12th ABOVE) [क्रमांक: 1001 से]</option>
                 <option value="LEVEL-2 (CLASS 9-12)">LEVEL-2 (CLASS 9-12) [क्रमांक: 2001 से]</option>
@@ -264,7 +296,7 @@
                 2. NAME (परीक्षार्थी का नाम) <span class="text-rose-500">*</span>
               </label>
               <input type="text" id="fieldName" required placeholder="FULL NAME IN CAPITAL LETTERS"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
                 oninput="this.value = this.value.toUpperCase()">
             </div>
 
@@ -274,7 +306,7 @@
                 3. FATHER / HUSBAND'S NAME <span class="text-rose-500">*</span>
               </label>
               <input type="text" id="fieldFather" required placeholder="FATHER OR HUSBAND'S NAME IN CAPITAL"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
                 oninput="this.value = this.value.toUpperCase()">
             </div>
 
@@ -284,7 +316,7 @@
                 4. MOTHER'S NAME <span class="text-rose-500">*</span>
               </label>
               <input type="text" id="fieldMother" required placeholder="MOTHER'S NAME IN CAPITAL"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none uppercase"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none uppercase"
                 oninput="this.value = this.value.toUpperCase()">
             </div>
 
@@ -294,7 +326,7 @@
                 5. DATE OF BIRTH (जन्म तिथि) <span class="text-rose-500">*</span>
               </label>
               <input type="date" id="fieldDob" required
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-medium outline-none bg-white">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-medium outline-none bg-white">
             </div>
 
             <!-- 6. CLASS -->
@@ -303,7 +335,7 @@
                 6. CLASS (कक्षा / शैक्षणिक योग्यता) <span class="text-rose-500">*</span>
               </label>
               <select id="fieldClass" required
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold outline-none bg-white uppercase">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-semibold outline-none bg-white uppercase">
                 <option value="">-- CHOOSE CLASS / QUALIFICATION --</option>
                 <option value="GRADUATION RUNNING">1. GRADUATION RUNNING</option>
                 <option value="GRADUATION COMPLETED">2. GRADUATION COMPLETED</option>
@@ -319,8 +351,8 @@
                 7. WHATSAPP NO. (10 DIGITS) <span class="text-rose-500">*</span>
               </label>
               <input type="tel" id="fieldWhatsapp" required pattern="[0-9]{10}" maxlength="10" placeholder="10 DIGIT WHATSAPP NUMBER (EX. 9876543210)"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-mono font-bold outline-none">
-              <span class="text-[11px] text-slate-400 mt-1 block">इस नंबर से आप बाद में भी कभी भी अपना आवेदन सत्यापित कर सकेंगे।</span>
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-mono font-bold outline-none">
+              <span class="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">इस नंबर से आप बाद में भी अपनी आवेदन रसीद निकाल सकेंगे।</span>
             </div>
 
             <!-- 8. SELECT TEHSIL -->
@@ -329,7 +361,7 @@
                 8. SELECT TEHSIL (तहसील का नाम) <span class="text-rose-500">*</span>
               </label>
               <select id="fieldTehsil" required
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-bold outline-none bg-white uppercase">
                 <option value="">-- SELECT TEHSIL --</option>
                 <option value="GALIYAKOT">1. GALIYAKOT</option>
                 <option value="SAGWARA">2. SAGWARA</option>
@@ -345,7 +377,7 @@
                 9. SELECT VILLAGE (गाँव का नाम) <span class="text-rose-500">*</span>
               </label>
               <select id="fieldVillage" required
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm font-bold outline-none bg-white uppercase">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-xs sm:text-sm font-bold outline-none bg-white uppercase">
                 <option value="">-- SELECT VILLAGE --</option>
                 <option value="AMBADA">1. AMBADA</option>
                 <option value="CHDOLI">2. CHDOLI</option>
@@ -381,9 +413,9 @@
             </div>
 
             <!-- Submit Button -->
-            <div class="pt-4">
+            <div class="pt-3">
               <button type="submit" id="btnSubmitForm"
-                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-bold text-base shadow-lg shadow-indigo-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                class="w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition active:scale-[0.99] flex items-center justify-center gap-2 min-h-[48px]">
                 <i data-lucide="file-check" class="w-5 h-5"></i>
                 <span id="btnSubmitText">आवेदन सबमिट करें एवं PDF रसीद प्राप्त करें</span>
               </button>
@@ -400,30 +432,30 @@
     <!-- ======================================================== -->
     <!-- TAB 2: VERIFY BY WHATSAPP NO. & DOWNLOAD PDF             -->
     <!-- ======================================================== -->
-    <div id="verifyTab" class="hidden space-y-6">
+    <div id="verifyTab" class="hidden space-y-4 sm:space-y-6">
       
-      <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-200">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200">
         <div class="text-center max-w-md mx-auto space-y-2">
-          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
-            <i data-lucide="search" class="w-6 h-6"></i>
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+            <i data-lucide="search" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </div>
-          <h2 class="text-xl font-bold text-slate-900">आवेदन सत्यापन एवं PDF रसीद खोजें</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">आवेदन सत्यापन एवं PDF रसीद खोजें</h2>
           <p class="text-xs text-slate-500">
             अपना पंजीकृत 10 अंकों का व्हाट्सएप मोबाइल नंबर दर्ज करें और अपना आवेदन विवरण व PDF रसीद डाउनलोड करें।
           </p>
         </div>
 
-        <div class="mt-6 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
+        <div class="mt-5 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
           <input type="tel" id="searchWhatsappInput" maxlength="10" placeholder="10 अंकों का व्हाट्सएप नंबर डालें"
             class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm font-medium outline-none">
           <button type="button" onclick="searchApplicationByWhatsapp()"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px]">
             <i data-lucide="search" class="w-4 h-4"></i>
             <span>सत्यापित करें (Search)</span>
           </button>
         </div>
 
-        <div id="searchResultBox" class="hidden mt-6 pt-5 border-t border-slate-100 space-y-4"></div>
+        <div id="searchResultBox" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-3"></div>
 
       </div>
 
@@ -433,41 +465,41 @@
     <!-- ======================================================== -->
     <!-- SLIP / PDF TEMPLATE (AUTO GENERATED & DOWNLOADABLE)      -->
     <!-- ======================================================== -->
-    <div id="pdfWrapper" class="hidden mt-8 space-y-4">
+    <div id="pdfWrapper" class="hidden mt-6 space-y-4">
       
       <div class="flex flex-col sm:flex-row gap-2 no-print">
         <button type="button" onclick="downloadSlipPDF()"
-          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 min-h-[44px]">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>📥 PDF रसीद डाउनलोड करें (Download PDF)</span>
         </button>
         <button type="button" onclick="window.print()"
-          class="py-3 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          class="py-3 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 min-h-[44px]">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span>प्रिंट करें (Print)</span>
         </button>
       </div>
 
       <!-- THE PRINTABLE SLIP / PDF CARD -->
-      <div id="pdfCard" class="bg-white p-6 sm:p-8 rounded-2xl border-2 border-slate-800 shadow-xl space-y-5 text-slate-900">
+      <div id="pdfCard" class="bg-white p-4 sm:p-8 rounded-2xl border-2 border-slate-800 shadow-xl space-y-4 sm:space-y-5 text-slate-900">
         
-        <div class="border-b-2 border-slate-800 pb-3 flex items-center justify-between">
+        <div class="border-b-2 border-slate-800 pb-2.5 sm:pb-3 flex items-center justify-between">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-700">वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</span>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">GK EXAMINATION 2026-27</h2>
-            <p class="text-xs text-slate-600">ऑनलाइन आवेदन एवं शुल्क पावती (Registration Confirmation Slip)</p>
+            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-indigo-700">वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</span>
+            <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">GK EXAMINATION 2026-27</h2>
+            <p class="text-[11px] sm:text-xs text-slate-600">ऑनलाइन आवेदन एवं शुल्क पावती (Registration Confirmation Slip)</p>
           </div>
           <div class="text-right">
-            <span class="text-[10px] uppercase font-bold text-slate-400 block">आवेदन क्रमांक</span>
-            <span id="slipAppNo" class="text-lg sm:text-2xl font-mono font-black text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-200"></span>
+            <span class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 block">आवेदन क्रमांक</span>
+            <span id="slipAppNo" class="text-base sm:text-2xl font-mono font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200"></span>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-300">
+        <div class="grid grid-cols-2 gap-x-3 sm:gap-x-4 gap-y-2 text-xs bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-300">
           <div><strong class="text-slate-500">परीक्षार्थी का नाम:</strong> <span id="slipName" class="font-bold text-slate-900 uppercase"></span></div>
           <div><strong class="text-slate-500">परीक्षा स्तर (Level):</strong> <span id="slipLevel" class="font-bold text-indigo-700 uppercase"></span></div>
           <div><strong class="text-slate-500">पिता/पति का नाम:</strong> <span id="slipFather" class="font-bold text-slate-900 uppercase"></span></div>
-          <div><strong class="text-slate-500">कक्षा / योग्यता (Class):</strong> <span id="slipClass" class="font-bold text-slate-900 uppercase"></span></div>
+          <div><strong class="text-slate-500">कक्षा / योग्यता:</strong> <span id="slipClass" class="font-bold text-slate-900 uppercase"></span></div>
           <div><strong class="text-slate-500">माता का नाम:</strong> <span id="slipMother" class="font-bold text-slate-900 uppercase"></span></div>
           <div><strong class="text-slate-500">जन्म तिथि:</strong> <span id="slipDob" class="font-bold text-slate-900"></span></div>
           <div><strong class="text-slate-500">गाँव (Village):</strong> <span id="slipVillage" class="font-bold text-slate-900 uppercase"></span></div>
@@ -475,25 +507,25 @@
           <div class="col-span-2"><strong class="text-slate-500">व्हाट्सएप मोबाइल नंबर:</strong> <span id="slipWhatsapp" class="font-bold text-slate-900 font-mono"></span></div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between text-xs">
+        <div class="p-3 sm:p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between text-xs">
           <div>
-            <span class="text-[11px] font-bold text-emerald-800 uppercase block">परीक्षा शुल्क विवरण:</span>
-            <p class="text-base font-black text-emerald-700">₹10.00 (सफल - Fees Paid)</p>
-            <p class="text-[11px] text-slate-600">भुगतान प्राप्तकर्ता: <strong>JALAD PRINTERS</strong></p>
+            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase block">परीक्षा शुल्क विवरण:</span>
+            <p class="text-sm sm:text-base font-black text-emerald-700">₹10.00 (सफल - Fees Paid)</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-600">भुगतान प्राप्तकर्ता: <strong>JALAD PRINTERS</strong></p>
           </div>
           <div class="text-right">
-            <span class="text-[10px] font-bold text-slate-500 uppercase block">UPI Ref / UTR No:</span>
+            <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase block">UPI Ref / UTR No:</span>
             <span id="slipUtr" class="text-xs sm:text-sm font-mono font-bold text-blue-800 bg-white px-2 py-0.5 rounded border border-emerald-200"></span>
-            <p class="text-[10px] text-slate-400 mt-0.5">दिनांक: <span id="slipDate"></span></p>
+            <p class="text-[9px] sm:text-[10px] text-slate-400 mt-0.5">दिनांक: <span id="slipDate"></span></p>
           </div>
         </div>
 
-        <div class="border-t border-slate-200 pt-3 flex items-center justify-between text-[11px] text-slate-500">
+        <div class="border-t border-slate-200 pt-2.5 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500">
           <div>
             <p>✓ यह कंप्यूटर जनित वैध पावती है। किसी हस्ताक्षर की आवश्यकता नहीं है।</p>
             <p>✓ परीक्षा तिथि एवं प्रवेश पत्र की सूचना व्हाट्सएप पर भेजी जाएगी।</p>
           </div>
-          <div class="text-right font-bold text-emerald-700 border-2 border-emerald-600 px-3 py-1 rounded-lg">
+          <div class="text-right font-bold text-emerald-700 border-2 border-emerald-600 px-2.5 py-0.5 rounded-lg">
             VERIFIED & PAID
           </div>
         </div>
@@ -509,10 +541,10 @@
   <!-- ADMIN MODAL & ADVANCED DASHBOARD (PASSWORD: Nagji@012)    -->
   <!-- ======================================================== -->
   <div id="adminModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-7 shadow-2xl border border-slate-200 space-y-4 sm:space-y-5 my-6 max-h-[90vh] overflow-y-auto">
       
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2 text-indigo-800 font-extrabold text-base">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div class="flex items-center gap-2 text-indigo-800 font-extrabold text-sm sm:text-base">
           <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i>
           <span>एडमिन प्रबंधन डैशबोर्ड (Admin Portal)</span>
         </div>
@@ -530,13 +562,13 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">एडमिन पासवर्ड डालें:</label>
           <input type="password" id="adminPassInput" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <button type="button" onclick="checkAdminPassword()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow transition">
+        <button type="button" onclick="checkAdminPassword()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow transition min-h-[44px]">
           डैशबोर्ड में प्रवेश करें
         </button>
       </div>
 
       <!-- Full Admin Dashboard View (Shows after password Nagji@012) -->
-      <div id="adminDashboardView" class="hidden space-y-6">
+      <div id="adminDashboardView" class="hidden space-y-5 sm:space-y-6">
 
         <!-- 1. STATS CARDS: LEVEL-WISE BREAKDOWN -->
         <div class="space-y-2">
@@ -544,66 +576,62 @@
             <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-600"></i>
             <span>1. स्तरवार कुल आवेदन सारांश (Level-wise Statistics)</span>
           </h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl text-center">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-2.5 sm:p-3 bg-indigo-50 border border-indigo-200 rounded-2xl text-center">
               <span class="text-[10px] font-bold text-indigo-800 uppercase block">कुल आवेदन</span>
-              <span id="statTotal" class="text-2xl font-black text-indigo-700">0</span>
+              <span id="statTotal" class="text-xl sm:text-2xl font-black text-indigo-700">0</span>
             </div>
-            <div class="p-3 bg-blue-50 border border-blue-200 rounded-2xl text-center">
+            <div class="p-2.5 sm:p-3 bg-blue-50 border border-blue-200 rounded-2xl text-center">
               <span class="text-[10px] font-bold text-blue-800 uppercase block">LEVEL-1 (1001+)</span>
-              <span id="statL1" class="text-2xl font-black text-blue-700">0</span>
+              <span id="statL1" class="text-xl sm:text-2xl font-black text-blue-700">0</span>
               <span class="text-[9px] text-blue-500 block">12th Above</span>
             </div>
-            <div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl text-center">
+            <div class="p-2.5 sm:p-3 bg-teal-50 border border-teal-200 rounded-2xl text-center">
               <span class="text-[10px] font-bold text-teal-800 uppercase block">LEVEL-2 (2001+)</span>
-              <span id="statL2" class="text-2xl font-black text-teal-700">0</span>
+              <span id="statL2" class="text-xl sm:text-2xl font-black text-teal-700">0</span>
               <span class="text-[9px] text-teal-500 block">Class 9-12</span>
             </div>
-            <div class="p-3 bg-purple-50 border border-purple-200 rounded-2xl text-center">
+            <div class="p-2.5 sm:p-3 bg-purple-50 border border-purple-200 rounded-2xl text-center">
               <span class="text-[10px] font-bold text-purple-800 uppercase block">LEVEL-3 (3001+)</span>
-              <span id="statL3" class="text-2xl font-black text-purple-700">0</span>
+              <span id="statL3" class="text-xl sm:text-2xl font-black text-purple-700">0</span>
               <span class="text-[9px] text-purple-500 block">Class 5-8</span>
             </div>
           </div>
         </div>
 
         <!-- 2. EXCEL & GOOGLE SHEET EXPORTS (MULTI-SHEET EXCEL DOWNLOAD) -->
-        <div class="p-4 bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl space-y-3">
+        <div class="p-3.5 sm:p-4 bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
-              <span>2. अलग-अलग शीट्स वाली Excel फाइल व Google Sheet</span>
+              <span>2. 3 अलग-अलग शीट वाली Excel फाइल व Google Sheet</span>
             </h3>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">3 Tabs (Level 1, 2, 3)</span>
           </div>
 
-          <!-- PRIMARY 1-CLICK MULTI-SHEET EXCEL DOWNLOAD BUTTON -->
           <button type="button" onclick="exportToExcelMultiSheet()"
-            class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs sm:text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 min-h-[44px]">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>📥 3 अलग-अलग शीट वाली Excel (.xlsx) फ़ाइल डाउनलोड करें</span>
           </button>
-          <p class="text-[10px] text-emerald-800 text-center font-medium">
-            (यह बटन तुरंत एक एक्सेल फ़ाइल डाउनलोड करेगा जिसमें नीचे 3 अलग-अलग टैब होंगे: <strong>Level-1</strong>, <strong>Level-2</strong>, और <strong>Level-3</strong>)
-          </p>
 
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-emerald-200">
             <a href="https://docs.google.com/spreadsheets/d/1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY/edit" target="_blank"
-              class="py-2 px-3 bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1">
+              class="py-2 px-3 bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1 min-h-[40px]">
               <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-600"></i>
               <span>Google Sheet खोलें</span>
             </a>
             <button type="button" onclick="generateAllApplicantsPdf()"
-              class="py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1">
+              class="py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1 min-h-[40px]">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              <span>सभी डेटा की PDF रिपोर्ट</span>
+              <span>डेटा PDF रिपोर्ट</span>
             </button>
           </div>
 
-          <!-- GOOGLE APPS SCRIPT WEB APP INTEGRATION (FOR LIVE CLOUD SYNC) -->
-          <div class="mt-2 pt-2 border-t border-emerald-200/80 space-y-1.5">
-            <label class="block text-[11px] font-bold text-emerald-950">
-              🔗 Google Apps Script Webhook URL (लाइव गूगल शीट सिंक के लिए):
+          <!-- Google Apps Script Web App URL -->
+          <div class="mt-2 pt-2 border-t border-emerald-200/80 space-y-1">
+            <label class="block text-[10px] sm:text-[11px] font-bold text-emerald-950">
+              🔗 Google Apps Script Webhook URL (गूगल शीट लाइव सिंक हेतु):
             </label>
             <div class="flex gap-2">
               <input type="url" id="adminWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec"
@@ -612,18 +640,15 @@
                 Save
               </button>
             </div>
-            <p class="text-[10px] text-slate-500">
-              💡 अगर आपने Apps Script लगाया है, तो उसका URL यहाँ पेस्ट करें। इससे हर सबमिशन पर आपकी ऑनलाइन Google Sheet की तीनों शीट्स में भी डेटा तुरंत जाएगा।
-            </p>
           </div>
         </div>
 
         <!-- 3. FORM DEADLINE & AUTOMATIC CLOSE CONTROLS -->
-        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+        <div class="p-3.5 sm:p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
               <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
-              <span>3. आवेदन अंतिम तिथि व समय (Auto-Close Deadline)</span>
+              <span>3. आवेदन अंतिम तिथि व समय (Last Date & Time)</span>
             </h3>
             <span id="deadlineStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">सक्रिय (OPEN)</span>
           </div>
@@ -634,11 +659,11 @@
               <input type="datetime-local" id="adminDeadlineInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none bg-white">
             </div>
             <div class="flex items-end gap-2">
-              <button type="button" onclick="saveDeadlineSettings()" class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition">
+              <button type="button" onclick="saveDeadlineSettings()" class="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition min-h-[40px]">
                 तिथि सेव करें
               </button>
-              <button type="button" id="btnToggleManualClose" onclick="toggleManualClose()" class="py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition">
-                फॉर्म तुरंत बंद करें
+              <button type="button" id="btnToggleManualClose" onclick="toggleManualClose()" class="py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition min-h-[40px]">
+                फॉर्म बंद करें
               </button>
             </div>
           </div>
@@ -650,19 +675,19 @@
             <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600"></i>
             <span>4. गाँव अनुसार प्राप्त आवेदन (Village-wise Breakdown)</span>
           </h3>
-          <div id="villageStatsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-2 border border-slate-200 rounded-xl bg-slate-50 text-xs"></div>
+          <div id="villageStatsContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-2 border border-slate-200 rounded-xl bg-slate-50 text-xs"></div>
         </div>
 
         <!-- 5. ZERO APPLICATIONS VILLAGES HIGHLIGHT -->
-        <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl space-y-1.5">
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-2xl space-y-1.5">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
               <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
-              <span>जिन गाँवों से अभी तक कोई आवेदन नहीं आया (0 Applications):</span>
+              <span>जिन गाँवों से अभी तक 0 आवेदन आए हैं:</span>
             </h4>
             <span id="zeroVillageCount" class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">0 गाँव</span>
           </div>
-          <div id="zeroVillagesList" class="flex flex-wrap gap-1.5 pt-1 max-h-32 overflow-y-auto"></div>
+          <div id="zeroVillagesList" class="flex flex-wrap gap-1.5 pt-1 max-h-28 overflow-y-auto"></div>
         </div>
 
         <!-- 6. RECENT APPLICANTS TABLE -->
@@ -671,7 +696,7 @@
             <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
             <span>6. हाल ही में पंजीकृत आवेदन (Recent Applications)</span>
           </h3>
-          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-52 bg-white">
+          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-48 bg-white">
             <table class="w-full text-left text-[11px]">
               <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200 font-bold sticky top-0">
                 <tr>
@@ -689,11 +714,25 @@
           </div>
         </div>
 
-        <!-- 7. QR & UPI SETTINGS -->
+        <!-- 7. RESET TEST DATA & CLEAN START -->
+        <div class="p-3.5 bg-rose-50/70 border border-rose-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <h4 class="text-xs font-bold text-rose-900 flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span>टेस्ट डेटा रीसेट करें (Fresh Live Start)</span>
+            </h4>
+            <p class="text-[10px] text-slate-500">सभी टेस्ट किए गए आवेदन हटाकर क्रमांक को 1001, 2001, 3001 पर रीसेट करें।</p>
+          </div>
+          <button type="button" onclick="clearAllTestData()" class="w-full sm:w-auto px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition">
+            डेटा साफ़ करें
+          </button>
+        </div>
+
+        <!-- 8. QR & UPI SETTINGS -->
         <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
             <i data-lucide="qr-code" class="w-4 h-4 text-blue-600"></i>
-            <span>7. UPI ID एवं प्राप्तकर्ता सेटिंग्स</span>
+            <span>8. UPI ID एवं प्राप्तकर्ता सेटिंग्स</span>
           </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div>
@@ -776,6 +815,23 @@
       return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
     }
 
+    // Format Date-Time nicely in Hindi/English
+    function formatDateTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितम्बर", "अक्टूबर", "नवम्बर", "दिसम्बर"];
+      const dateNum = d.getDate();
+      const monthName = months[d.getMonth()];
+      const year = d.getFullYear();
+      let hours = d.getHours();
+      const minutes = d.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      return `${dateNum} ${monthName} ${year}, ${hours}:${minutes} ${ampm}`;
+    }
+
+    // Check if form is closed by deadline or manual switch
     function checkPortalStatus() {
       const config = getSettings();
       const banner = document.getElementById("portalClosedBanner");
@@ -788,17 +844,22 @@
       if (config.isManuallyClosed) {
         isClosed = true;
         reason = "प्रशासन द्वारा आवेदन प्रक्रिया अस्थायी रूप से बंद कर दी गई है।";
+        notice.innerText = "🚫 आवेदन बंद हैं";
       } else if (config.deadline) {
         const deadlineDate = new Date(config.deadline);
         const now = new Date();
+        const formatted = formatDateTime(config.deadline);
+        
         if (now > deadlineDate) {
           isClosed = true;
-          reason = `अंतिम तिथि (${deadlineDate.toLocaleString('en-IN')}) समाप्त हो चुकी है।`;
+          reason = `अंतिम तिथि (${formatted}) समाप्त हो चुकी है।`;
+          notice.innerText = `🚫 अंतिम तिथि (${formatted}) समाप्त`;
         } else {
-          notice.innerText = `⏳ अंतिम तिथि: ${deadlineDate.toLocaleString('en-IN')}`;
+          // DYNAMIC DEADLINE SHOWS HERE IMMEDIATELY WHEN UPDATED
+          notice.innerHTML = `⏳ <strong>अंतिम तिथि:</strong> ${formatted} तक`;
         }
       } else {
-        notice.innerText = "⏳ अंतिम तिथि: शीघ्र घोषित होगी";
+        notice.innerText = "⏳ आवेदन प्रारंभ हैं (अंतिम तिथि शीघ्र घोषित होगी)";
       }
 
       if (isClosed) {
@@ -864,6 +925,24 @@
         btn.innerText = "Copied!";
         setTimeout(() => { btn.innerText = "Copy"; }, 2000);
       });
+    }
+
+    // WHATSAPP SHARE FUNCTION
+    function shareOnWhatsApp() {
+      const shareUrl = window.location.href;
+      const shareText = `*वागड़ चौरासी सामान्य ज्ञान परीक्षा 2026-27 (GK Exam)*\n\nकक्षा 5 से 12 एवं 12वीं से ऊपर (कॉलेज/स्नातक) के सभी विद्यार्थियों के लिए ऑनलाइन आवेदन प्रारंभ हो चुके हैं!\n\n💰 *परीक्षा शुल्क:* मात्र ₹10\n📝 *ऑनलाइन आवेदन करने का लिंक:*\n👉 ${shareUrl}\n\n_कृपया इस मैसेज को सभी विद्यार्थियों व WhatsApp ग्रुप्स में अवश्य शेयर करें!_`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'GK Examination 2026-27',
+          text: shareText,
+          url: shareUrl
+        }).catch(() => {
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+        });
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+      }
     }
 
     function switchTab(tabId) {
@@ -992,7 +1071,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // SUBMIT & SYNC
     async function handleFinalSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitForm");
@@ -1105,7 +1183,7 @@
       const element = document.getElementById("pdfCard");
       const appNo = document.getElementById("slipAppNo").innerText || "Receipt";
       const opt = {
-        margin:       [10, 10, 10, 10],
+        margin:       [8, 8, 8, 8],
         filename:     `GK_Exam_Slip_${appNo}.pdf`,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true },
@@ -1131,25 +1209,25 @@
 
       if (matched.length === 0) {
         resBox.innerHTML = `
-          <div class="p-4 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-2 border border-rose-200">
-            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+          <div class="p-3.5 bg-rose-50 text-rose-700 rounded-2xl text-xs font-semibold flex items-center gap-2 border border-rose-200">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
             <span>इस व्हाट्सएप नंबर (${query}) से कोई आवेदन नहीं मिला। कृपया नंबर जांचें या नया आवेदन करें।</span>
           </div>
         `;
       } else {
-        let html = `<h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">मिले आवेदन (${matched.length}):</h3><div class="space-y-3">`;
+        let html = `<h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">मिले आवेदन (${matched.length}):</h3><div class="space-y-2.5">`;
         matched.forEach((app) => {
           html += `
-            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <span class="text-sm font-mono font-black text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">क्रमांक: ${app.appNo}</span>
-                <p class="text-sm font-bold text-slate-800 uppercase mt-1">${app.name} (पिता: ${app.father})</p>
-                <p class="text-xs text-slate-500 uppercase">${app.level} | ${app.studentClass} | गाँव: ${app.village}</p>
-                <p class="text-xs text-emerald-700 font-bold mt-1">✓ फीस ₹10 PAID (UTR: ${app.utr})</p>
+                <span class="text-xs font-mono font-black text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">क्रमांक: ${app.appNo}</span>
+                <p class="text-xs sm:text-sm font-bold text-slate-800 uppercase mt-1">${app.name} (पिता: ${app.father})</p>
+                <p class="text-[11px] text-slate-500 uppercase">${app.level} | ${app.studentClass} | गाँव: ${app.village}</p>
+                <p class="text-[11px] text-emerald-700 font-bold mt-0.5">✓ फीस ₹10 PAID (UTR: ${app.utr})</p>
               </div>
-              <button type="button" onclick='loadAndDownloadExistingSlip(${JSON.stringify(app)})' class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <button type="button" onclick='loadAndDownloadExistingSlip(${JSON.stringify(app)})' class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[38px]">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>PDF रसीद डाउनलोड करें</span>
+                <span>PDF रसीद डाउनलोड</span>
               </button>
             </div>
           `;
@@ -1171,13 +1249,11 @@
       }, 400);
     }
 
-    // ==========================================
     // EXPORT TO EXCEL WITH 3 SEPARATE SHEETS (.xlsx)
-    // ==========================================
     function exportToExcelMultiSheet() {
       const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
       if (allApps.length === 0) {
-        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है! कृपया पहले फॉर्म भरें।");
+        alert("अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
         return;
       }
 
@@ -1210,7 +1286,6 @@
       const ws2 = XLSX.utils.json_to_sheet(l2Data.length > 0 ? l2Data : [{ "STATUS": "NO APPLICATIONS IN LEVEL 2 YET" }]);
       const ws3 = XLSX.utils.json_to_sheet(l3Data.length > 0 ? l3Data : [{ "STATUS": "NO APPLICATIONS IN LEVEL 3 YET" }]);
 
-      // Set column widths
       const wscols = [
         {wch: 6}, {wch: 16}, {wch: 22}, {wch: 24}, {wch: 24},
         {wch: 20}, {wch: 14}, {wch: 22}, {wch: 16}, {wch: 14},
@@ -1227,10 +1302,7 @@
       XLSX.writeFile(wb, `GK_Exam_2026_All_Levels_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
-    // ==========================================
     // ADMIN FUNCTIONS
-    // PASSWORD: Nagji@012
-    // ==========================================
     function openAdminModal() {
       document.getElementById("adminModal").classList.remove("hidden");
       document.getElementById("adminLoginView").classList.remove("hidden");
@@ -1357,7 +1429,7 @@
       localStorage.setItem("gk_exam_config", JSON.stringify(config));
       applySettings();
       refreshAdminDashboard();
-      alert("✅ अंतिम तिथि व समय सफलतापूर्वक सेव हो गया!");
+      alert("✅ अंतिम तिथि व समय सेव हो गया! मुख्य स्क्रीन पर अब यही तिथि दिखेगी।");
     }
 
     function toggleManualClose() {
@@ -1374,6 +1446,18 @@
       config.webhookUrl = url;
       localStorage.setItem("gk_exam_config", JSON.stringify(config));
       alert("✅ Google Apps Script Webhook URL सेव हो गया!");
+    }
+
+    function clearAllTestData() {
+      if (confirm("⚠️ क्या आप सचमुच सभी टेस्ट आवेदन हटाकर नया फ्रेश स्टार्ट करना चाहते हैं?\n(Level 1 क्रमांक 1001, Level 2 क्रमांक 2001, Level 3 क्रमांक 3001 से रीसेट हो जाएगा)")) {
+        localStorage.removeItem("gk_all_applications");
+        localStorage.removeItem("gk_used_utrs");
+        localStorage.removeItem("gk_seq_l1");
+        localStorage.removeItem("gk_seq_l2");
+        localStorage.removeItem("gk_seq_l3");
+        refreshAdminDashboard();
+        alert("✅ सभी टेस्ट डेटा साफ़ कर दिया गया है! पोर्टल अब नए और असली आवेदनों के लिए 100% तैयार है।");
+      }
     }
 
     function saveAdminUpiSettings() {
