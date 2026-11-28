@@ -1203,17 +1203,19 @@
 
     // ON PAGE LOAD (FETCHES LIVE CLOUD CONFIG ACROSS ALL MOBILES/DEVICES)
     document.addEventListener("DOMContentLoaded", () => {
+      // STRICT REQUIREMENT: Delete local application memory immediately on startup
+      localStorage.removeItem("gk_all_applications");
       lucide.createIcons();
       applySettings();
       checkDeadlineStatus();
       updateLevelUI();
       fetchLiveCloudConfig();
-      // Auto-sync Google Sheet applications in background on startup
-      syncApplicationsFromGoogleSheet(false);
+      // Auto-load live applications purely from Google Sheet
+      fetchLiveGoogleSheetApplications(false);
       // Poll cloud config every 30 seconds for live updates
       setInterval(fetchLiveCloudConfig, 30000);
       // Periodic background sync from Google Sheet every 60 seconds
-      setInterval(() => syncApplicationsFromGoogleSheet(false), 60000);
+      setInterval(() => fetchLiveGoogleSheetApplications(false), 60000);
     });
 
     // REAL-TIME CLOUD CONFIG SYNC ACROSS ALL DEVICES
@@ -1996,13 +1998,26 @@ ${url}
       const dateStr = new Date().toLocaleDateString('en-IN');
       const feeStatus = `PAID (₹${selectedFee})`;
 
+      // STRICT FEE RULES: Level-1 = ₹20, Level-2 = ₹20, Level-3 = ₹10
+      let finalFee = 20;
+      if (level.toUpperCase().includes("LEVEL-3") || level.toUpperCase().includes("CLASS 5")) {
+        finalFee = 10;
+      } else {
+        finalFee = 20;
+      }
+      let finalFeeStatus = `PAID (₹${finalFee})`;
+      if (utr === "ADMIN_BYPASS_NO_UTR") {
+        finalFee = 0;
+        finalFeeStatus = "FREE (BYPASS)";
+      }
+
       const appData = {
         appNo: finalAppNo.toString(),
         utr,
         level,
         examYear: cfg.examYear || "2026-27",
-        feeAmount: selectedFee,
-        feeStatus,
+        feeAmount: finalFee,
+        feeStatus: finalFeeStatus,
         name,
         father,
         mother,
@@ -2014,12 +2029,10 @@ ${url}
         dateStr
       };
 
-      // 1. Save in local storage
-      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-      allApps.push(appData);
-      localStorage.setItem("gk_all_applications", JSON.stringify(allApps));
+      // STRICTLY: Never save application list to localStorage!
+      localStorage.removeItem("gk_all_applications");
 
-      // Mark UTR as used
+      // Mark UTR as used locally
       const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
       usedUtrs.push(utr);
       localStorage.setItem("gk_used_utrs", JSON.stringify(usedUtrs));
@@ -2091,7 +2104,7 @@ ${url}
       html2pdf().set(opt).from(card).save();
     }
 
-    // VERIFY APPLICATION BY WHATSAPP NUMBER (WITH LIVE GOOGLE SHEET SEARCH)
+    // VERIFY APPLICATION BY WHATSAPP NUMBER (PURELY FROM GOOGLE SHEET - ZERO LOCAL STORAGE)
     async function searchApplicationByWhatsapp() {
       const query = document.getElementById("searchWhatsappInput").value.trim();
       const resBox = document.getElementById("searchResultBox");
@@ -2101,30 +2114,24 @@ ${url}
         return;
       }
 
-      let allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-      let matched = allApps.filter(a => a.whatsapp === query);
-
-      // If not found locally, search live in Google Sheet
-      if (matched.length === 0) {
-        resBox.classList.remove("hidden");
-        resBox.innerHTML = `
-          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex items-center justify-center gap-2">
-            <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-indigo-600"></i>
-            <span>Google Sheet से लाइव रिकॉर्ड खोजा जा रहा है...</span>
-          </div>`;
-        lucide.createIcons();
-
-        allApps = await syncApplicationsFromGoogleSheet(false);
-        matched = allApps.filter(a => a.whatsapp === query);
-      }
-
       resBox.classList.remove("hidden");
+      resBox.innerHTML = `
+        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex items-center justify-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-indigo-600"></i>
+          <span>Google Sheet से लाइव रिकॉर्ड खोजा जा रहा है...</span>
+        </div>`;
+      lucide.createIcons();
+
+      // STRICTLY: Query purely and directly from Google Sheet
+      const allApps = await fetchLiveGoogleSheetApplications(false);
+      const matched = allApps.filter(a => a.whatsapp === query);
+
       resBox.innerHTML = "";
 
       if (matched.length === 0) {
         resBox.innerHTML = `
           <div class="p-3.5 bg-rose-50 text-rose-700 rounded-2xl text-xs font-bold text-center border border-rose-200">
-            ❌ इस व्हाट्सएप नंबर (${query}) से कोई आवेदन नहीं मिला। कृपया सही नंबर जांचें अथवा नया आवेदन करें।
+            ❌ इस व्हाट्सएप नंबर (${query}) से Google Sheet में कोई आवेदन नहीं मिला। कृपया सही नंबर जांचें अथवा नया आवेदन करें।
           </div>`;
         return;
       }
@@ -2283,10 +2290,11 @@ ${url}
       }
     }
 
-    // =========================================================
-    // REAL-TIME GOOGLE SHEET LIVE SYNC ENGINE
-    // (Pulls registrations across all devices into Admin Dashboard)
-    // =========================================================
+    // ===================================================================
+    // REAL-TIME GOOGLE SHEET ENGINE - PURE LIVE DATA (ZERO LOCAL STORAGE)
+    // ===================================================================
+    window.liveGoogleSheetApplications = [];
+
     async function fetchGoogleSheetTab(sheetName, sheetId) {
       const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
       try {
@@ -2333,7 +2341,7 @@ ${url}
           let whatsapp = getVal(8);
           let tehsil = getVal(9);
           let village = getVal(10);
-          let feeStatus = getVal(11);
+          let rawFeeStatus = getVal(11);
           let utr = getVal(12);
 
           // Handle 14-column format where col 3 is Exam Year:
@@ -2346,23 +2354,32 @@ ${url}
             whatsapp = getVal(9);
             tehsil = getVal(10);
             village = getVal(11);
-            feeStatus = getVal(12);
+            rawFeeStatus = getVal(12);
             utr = getVal(13);
           }
 
-          if (!name) return; // Skip invalid or blank rows
+          if (!name) return; // Skip blank rows
+
+          // STRICT ENFORCEMENT: Level-1 = ₹20, Level-2 = ₹20, Level-3 = ₹10
+          const lvlUpper = (lvl || "").toUpperCase();
+          const feeUpper = (rawFeeStatus || "").toUpperCase();
 
           let feeAmount = 20;
-          const lvlUpper = (lvl || "").toUpperCase();
-          const feeUpper = (feeStatus || "").toUpperCase();
-          if (lvlUpper.includes("LEVEL-3") || lvlUpper.includes("कक्षा 5")) {
+          let feeStatusText = "PAID (₹20)";
+
+          if (lvlUpper.includes("LEVEL-3") || lvlUpper.includes("CLASS 5") || lvlUpper.includes("कक्षा 5")) {
             feeAmount = 10;
+            feeStatusText = "PAID (₹10)";
+          } else {
+            // Level-1 and Level-2 are strictly ₹20
+            feeAmount = 20;
+            feeStatusText = "PAID (₹20)";
           }
-          const feeMatch = feeUpper.match(/(?:RS|₹)\s*(\d+)/i);
-          if (feeMatch) {
-            feeAmount = parseInt(feeMatch[1], 10);
-          } else if (feeUpper.includes("FREE") || feeUpper.includes("EXEMPT") || feeUpper.includes("BYPASS")) {
+
+          // Admin Free Bypass
+          if (feeUpper.includes("FREE") || feeUpper.includes("EXEMPT") || feeUpper.includes("BYPASS") || utr === "ADMIN_BYPASS_NO_UTR") {
             feeAmount = 0;
+            feeStatusText = "FREE (BYPASS)";
           }
 
           result.push({
@@ -2378,7 +2395,7 @@ ${url}
             whatsapp: whatsapp.replace(/\.0$/, ""),
             tehsil: (tehsil || "").toUpperCase(),
             village: (village || "").toUpperCase(),
-            feeStatus: feeStatus || `PAID (₹${feeAmount})`,
+            feeStatus: feeStatusText,
             feeAmount: feeAmount,
             utr: utr.replace(/\.0$/, ""),
             dateStr: getVal(0) || new Date().toLocaleString('en-IN')
@@ -2427,7 +2444,8 @@ ${url}
       });
     }
 
-    async function syncApplicationsFromGoogleSheet(isManual = false) {
+    // PURE GOOGLE SHEET FETCH - NEVER READS FROM LOCAL MEMORY
+    async function fetchLiveGoogleSheetApplications(isManual = false) {
       const cfg = getSettings();
       const sheetId = cfg.googleSheetId || "1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY";
 
@@ -2462,18 +2480,8 @@ ${url}
           }
         });
 
-        // 3. Merge with local storage
-        const localApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-        localApps.forEach(item => {
-          if (!item.appNo && !item.name) return;
-          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
-          if (!allMap.has(key)) {
-            allMap.set(key, item);
-          } else {
-            const existing = allMap.get(key);
-            allMap.set(key, Object.assign({}, existing, item));
-          }
-        });
+        // STRICT REQUIREMENT: Delete local application memory - NEVER read from localStorage
+        localStorage.removeItem("gk_all_applications");
 
         const mergedList = Array.from(allMap.values());
 
@@ -2484,9 +2492,10 @@ ${url}
           return na - nb;
         });
 
-        localStorage.setItem("gk_all_applications", JSON.stringify(mergedList));
+        // Store purely in memory
+        window.liveGoogleSheetApplications = mergedList;
 
-        // Update sequence numbers
+        // Update sequence numbers for fresh forms
         let maxL1 = 1000, maxL2 = 2000, maxL3 = 3000;
         mergedList.forEach(a => {
           const num = parseInt(a.appNo) || 0;
@@ -2508,28 +2517,28 @@ ${url}
 
         const syncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         if (syncStatusText) {
-          syncStatusText.innerHTML = `✅ <strong>Google Sheet से सिंक सम्पन्न:</strong> ${mergedList.length} कुल आवेदन प्राप्त हुए`;
+          syncStatusText.innerHTML = `✅ <strong>Google Sheet से लाइव डेटा लोड हुआ:</strong> ${mergedList.length} कुल आवेदन (Level 1 & 2: ₹20 | Level 3: ₹10)`;
         }
         const timeBadge = document.getElementById("adminLastSyncTime");
         if (timeBadge) timeBadge.innerText = `अंतिम सिंक: ${syncTime}`;
 
         if (isManual) {
-          alert(`✅ Google Sheet से लाइव डेटा सफलतापूर्वक सिंक हो गया है!\n\nकुल आवेदन: ${mergedList.length}`);
+          alert(`✅ Google Sheet से लाइव डेटा सफलतापूर्वक सिंक हो गया है!\n\nकुल आवेदन: ${mergedList.length}\nलेवल 1 और 2 शुल्क: ₹20\nलेवल 3 शुल्क: ₹10`);
         }
 
         return mergedList;
       } catch (err) {
         console.error("Google Sheet sync error:", err);
-        if (syncStatusText) syncStatusText.innerText = "⚠️ Google Sheet सिंक में रुकावट, ऑफलाइन डेटा प्रदर्शित";
-        return JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+        if (syncStatusText) syncStatusText.innerText = "⚠️ Google Sheet लोड करने में त्रुटि";
+        return window.liveGoogleSheetApplications || [];
       } finally {
         if (syncSpinIcon) syncSpinIcon.classList.remove("animate-spin");
       }
     }
 
-    // RENDER DASHBOARD STATS FROM LOCAL STORAGE
-    function renderDashboardStats() {
-      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
+    // RENDER DASHBOARD STATS (PURELY FROM GOOGLE SHEET APPS ARRAY)
+    function renderDashboardStats(apps) {
+      const allApps = Array.isArray(apps) ? apps : (window.liveGoogleSheetApplications || []);
       const cfg = getSettings();
 
       let countL1 = 0;
@@ -2565,9 +2574,9 @@ ${url}
 
       const totalFee = feeL1 + feeL2 + feeL3;
 
-      // Update Financial Cards
+      // Update Financial Cards - Strict ₹20 for Level 1 & 2, ₹10 for Level 3
       document.getElementById("dashTotalFeeCollected").innerText = `₹${totalFee.toLocaleString('en-IN')}`;
-      document.getElementById("dashTotalCountSub").innerText = `${allApps.length} कुल आवेदन (लाइव Google Sheet)`;
+      document.getElementById("dashTotalCountSub").innerText = `${allApps.length} कुल आवेदन (Google Sheet से लाइव)`;
 
       document.getElementById("dashFeeL1").innerText = `₹${feeL1.toLocaleString('en-IN')}`;
       document.getElementById("dashCountL1Fee").innerText = `${countL1} आवेदन (${countL1} × ₹20)`;
@@ -2627,15 +2636,18 @@ ${url}
     }
 
     async function syncAndRefreshAdminDashboard(isManual = false) {
-      renderDashboardStats();
-      await syncApplicationsFromGoogleSheet(isManual);
-      renderDashboardStats();
+      renderDashboardStats([]);
+      const apps = await fetchLiveGoogleSheetApplications(isManual);
+      renderDashboardStats(apps);
       lucide.createIcons();
     }
 
     function refreshAdminDashboard() {
       syncAndRefreshAdminDashboard(false);
     }
+    
+    // Backwards compatibility alias
+    window.syncApplicationsFromGoogleSheet = fetchLiveGoogleSheetApplications;
 
     // SAVE UPI SETTINGS (ENABLES ALTERNATIVE UPI ID TO AVOID BANK BLOCKS)
     function saveUpiSettings() {
@@ -2707,12 +2719,11 @@ ${url}
       }
     }
 
-    // 3-SHEET EXCEL (.XLSX) EXPORT (LIVE AUTO-SYNC WITH GOOGLE SHEET)
+    // 3-SHEET EXCEL (.XLSX) EXPORT (STRICTLY FROM GOOGLE SHEET - ZERO LOCAL STORAGE)
     async function exportToMultiSheetExcel() {
-      await syncApplicationsFromGoogleSheet(false);
-      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-      if (allApps.length === 0) {
-        alert("Google Sheet अथवा पोर्टल में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+      const allApps = await fetchLiveGoogleSheetApplications(false);
+      if (!allApps || allApps.length === 0) {
+        alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
         return;
       }
 
@@ -2730,7 +2741,7 @@ ${url}
           "WHATSAPP NUMBER": a.whatsapp,
           "TEHSIL": a.tehsil,
           "VILLAGE": a.village,
-          "FEES STATUS": a.feeStatus || `PAID (₹${a.feeAmount || 20})`,
+          "FEES STATUS": a.feeStatus, // Strictly PAID (₹20) for Level-1 & Level-2, PAID (₹10) for Level-3
           "UTR NUMBER": a.utr,
           "REGISTRATION DATE": a.dateStr || a.timestamp || ""
         };
@@ -2754,12 +2765,11 @@ ${url}
       XLSX.writeFile(wb, `GK_Exam_${cfg.examYear || "2026-27"}_Applications_MultiSheet.xlsx`);
     }
 
-    // DOWNLOAD ALL APPLICANTS REPORT AS PDF (LIVE AUTO-SYNC WITH GOOGLE SHEET)
+    // DOWNLOAD ALL APPLICANTS REPORT AS PDF (STRICTLY FROM GOOGLE SHEET - ZERO LOCAL STORAGE)
     async function downloadAllApplicationsPDF() {
-      await syncApplicationsFromGoogleSheet(false);
-      const allApps = JSON.parse(localStorage.getItem("gk_all_applications") || "[]");
-      if (allApps.length === 0) {
-        alert("Google Sheet अथवा पोर्टल में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+      const allApps = await fetchLiveGoogleSheetApplications(false);
+      if (!allApps || allApps.length === 0) {
+        alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
         return;
       }
 
@@ -2778,7 +2788,7 @@ ${url}
             <td class="p-1 border border-slate-300">${a.studentClass}</td>
             <td class="p-1 border border-slate-300 font-mono">${a.whatsapp}</td>
             <td class="p-1 border border-slate-300 font-bold">${a.village}</td>
-            <td class="p-1 border border-slate-300 font-black text-emerald-800">${a.feeStatus || "PAID"}</td>
+            <td class="p-1 border border-slate-300 font-black text-emerald-800">${a.feeStatus}</td>
             <td class="p-1 border border-slate-300 font-mono text-[9px]">${a.utr}</td>
           </tr>`;
       });
