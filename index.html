@@ -5,391 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GK EXAMINATION | वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</title>
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com">
-    // =========================================================================
-    // OMR SHEET GENERATION & BATCH PRINT ENGINE (ZIPGRADE 100-Q COMPATIBLE)
-    // =========================================================================
-    const OMR_COLS_X = [524, 588, 652, 716, 780, 844, 908, 971, 1035];
-    const OMR_DIGITS_Y = [470, 540, 611, 685, 756, 830, 903, 973, 1048, 1120];
-    const OMR_BUBBLE_RADIUS = 22;
-
-    let portalOmrMasterImg = null;
-    let currentSlipApplicantData = null;
-    let adminOmrList = [];
-    let adminOmrFilter = "ALL";
-    let adminSelectedApplicant = null;
-
-    // Hook populateSlip to record current applicant data for instant OMR print
-    const originalPopulateSlip = window.populateSlip;
-    window.populateSlip = function(a) {
-      currentSlipApplicantData = a;
-      if (typeof originalPopulateSlip === 'function') {
-        originalPopulateSlip(a);
-      }
-    };
-
-    // Load Master Template with fallback chain
-    function loadPortalOmrTemplate() {
-      return new Promise((resolve) => {
-        if (portalOmrMasterImg && portalOmrMasterImg.complete && portalOmrMasterImg.naturalWidth > 0) {
-          return resolve(portalOmrMasterImg);
-        }
-
-        const fallbacks = [
-          "assets/omr_sheet_template.png",
-          "./assets/omr_sheet_template.png",
-          "template/100_Q_OMRSHEET_MASTER.png",
-          "./template/100_Q_OMRSHEET_MASTER.png",
-          "100 Q OMRSHEET 4 OPTION.png",
-          "https://raw.githubusercontent.com/yadavnagji-web/gk-exam-portal/main/assets/omr_sheet_template.png"
-        ];
-
-        let cur = 0;
-        function tryNext() {
-          if (cur >= fallbacks.length) {
-            console.warn("Could not load OMR master template from any fallback!");
-            return resolve(null);
-          }
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            portalOmrMasterImg = img;
-            console.log("✅ Master OMR Sheet Loaded:", img.naturalWidth, "x", img.naturalHeight, "from", img.src);
-            resolve(img);
-          };
-          img.onerror = () => {
-            cur++;
-            tryNext();
-          };
-          img.src = fallbacks[cur];
-        }
-
-        tryNext();
-      });
-    }
-
-    // Draw single OMR sheet onto an HTML5 Canvas
-    function drawPortalOMR(applicant, canvas) {
-      if (!portalOmrMasterImg) return;
-
-      const W = 2364;
-      const H = 3075;
-      canvas.width = W;
-      canvas.height = H;
-
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(portalOmrMasterImg, 0, 0, W, H);
-
-      const appNo = String(applicant.appNo || "").trim();
-      const name = String(applicant.name || "").trim().toUpperCase();
-      const studentClass = String(applicant.studentClass || applicant.class || "").trim().toUpperCase();
-      const level = String(applicant.level || "").trim().toUpperCase();
-
-      let quiz = applicant.quiz || "";
-      if (!quiz) {
-        if (level.indexOf("LEVEL-1") !== -1) quiz = "GK EXAM 2026-27 (L-1)";
-        else if (level.indexOf("LEVEL-2") !== -1) quiz = "GK EXAM 2026-27 (L-2)";
-        else if (level.indexOf("LEVEL-3") !== -1) quiz = "GK EXAM 2026-27 (L-3)";
-        else quiz = "GK EXAM 2026-27";
-      }
-
-      // Pad Roll No to 9 Digits (ZipGrade Scanner Format)
-      const digits9 = appNo.padStart(9, "0").slice(-9);
-
-      // 1. Fill ZipGrade ID (Roll No) Digits in Box & Blacken Bubbles
-      for (let i = 0; i < 9; i++) {
-        const ch = digits9[i];
-        const cx = OMR_COLS_X[i];
-
-        // Draw digit in box
-        ctx.fillStyle = "#000000";
-        ctx.font = "bold 46px Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ch, cx, 392);
-
-        // Fill bubble circle
-        const d = parseInt(ch, 10);
-        if (!isNaN(d) && d >= 0 && d <= 9) {
-          const cy = OMR_DIGITS_Y[d];
-          ctx.beginPath();
-          ctx.arc(cx, cy, OMR_BUBBLE_RADIUS, 0, Math.PI * 2);
-          ctx.fillStyle = "#0f0f0f";
-          ctx.fill();
-        }
-      }
-
-      // 2. Write Name (Header Box 1)
-      ctx.fillStyle = "#000000";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      let nameFontSize = 42;
-      ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
-      let nameWidth = ctx.measureText(name).width;
-      if (nameWidth > 580) {
-        nameFontSize = Math.max(26, Math.floor(42 * 580 / nameWidth));
-        ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
-      }
-      ctx.fillText(name, 505, 240);
-
-      // 3. Write Class (Header Box 2)
-      let classFontSize = 40;
-      ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
-      let classWidth = ctx.measureText(studentClass).width;
-      if (classWidth > 440) {
-        classFontSize = Math.max(24, Math.floor(40 * 440 / classWidth));
-        ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
-      }
-      ctx.fillText(studentClass, 1145, 240);
-
-      // 4. Write Quiz (Header Box 3)
-      let quizFontSize = 36;
-      ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
-      let quizWidth = ctx.measureText(quiz).width;
-      if (quizWidth > 440) {
-        quizFontSize = Math.max(22, Math.floor(36 * 440 / quizWidth));
-        ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
-      }
-      ctx.fillText(quiz, 1640, 240);
-    }
-
-    // Print Single OMR directly from the current registration slip
-    async function printSlipOMR() {
-      await loadPortalOmrTemplate();
-      let target = currentSlipApplicantData;
-      if (!target || !target.appNo) {
-        target = {
-          appNo: document.getElementById("slipAppNo") ? document.getElementById("slipAppNo").innerText : "1001",
-          name: document.getElementById("slipName") ? document.getElementById("slipName").innerText : "",
-          studentClass: document.getElementById("slipClass") ? document.getElementById("slipClass").innerText : "",
-          level: document.getElementById("slipLevelBadge") ? document.getElementById("slipLevelBadge").innerText : "LEVEL-1",
-          village: document.getElementById("slipVillage") ? document.getElementById("slipVillage").innerText : ""
-        };
-      }
-      await printSpecificApplicantOMR(target);
-    }
-
-    // Print Specific Applicant OMR (by object or appNo)
-    async function printSpecificApplicantOMR(applicantOrAppNo) {
-      await loadPortalOmrTemplate();
-
-      let target = applicantOrAppNo;
-      if (typeof applicantOrAppNo === 'string' || typeof applicantOrAppNo === 'number') {
-        const allApps = await fetchLiveGoogleSheetApplications(false);
-        target = allApps.find(a => String(a.appNo) === String(applicantOrAppNo));
-        if (!target) {
-          alert("आवेदक विवरण नहीं मिला!");
-          return;
-        }
-      }
-
-      const tempCanvas = document.createElement("canvas");
-      drawPortalOMR(target, tempCanvas);
-
-      const printContainer = document.getElementById("omrPrintContainer");
-      printContainer.innerHTML = `
-        <div class="omr-print-page">
-          <img src="${tempCanvas.toDataURL('image/png')}" alt="OMR Sheet ${target.appNo}" />
-        </div>
-      `;
-
-      printContainer.classList.remove("hidden");
-      document.body.classList.add("omr-print-active");
-
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          document.body.classList.remove("omr-print-active");
-          printContainer.classList.add("hidden");
-        }, 800);
-      }, 300);
-    }
-
-    // One-Click Batch Print All Applicants OMR Sheets (A4 Multi-page)
-    async function batchPrintAllOMRSheets() {
-      await loadPortalOmrTemplate();
-
-      const btn = document.getElementById("btnAdminBatchPrintOMR");
-      const textSpan = document.getElementById("btnAdminBatchPrintText");
-      const origText = textSpan ? textSpan.innerText : "🖨️ सभी OMR 1-क्लिक प्रिंट करें (A4)";
-
-      if (textSpan) textSpan.innerText = "डेटा लोड हो रहा है...";
-      if (btn) btn.disabled = true;
-
-      try {
-        const allApps = await fetchLiveGoogleSheetApplications(false);
-        if (!allApps || allApps.length === 0) {
-          alert("Google Sheet में अभी कोई आवेदक दर्ज नहीं है!");
-          return;
-        }
-
-        const filterLvl = document.getElementById("adminOmrLevelFilter") ? document.getElementById("adminOmrLevelFilter").value : "ALL";
-        let targetList = allApps;
-        if (filterLvl !== "ALL") {
-          targetList = allApps.filter(a => (a.level || "").indexOf(filterLvl) !== -1);
-        }
-
-        if (targetList.length === 0) {
-          alert(filterLvl + " के लिए कोई आवेदक नहीं मिला!");
-          return;
-        }
-
-        if (textSpan) textSpan.innerText = targetList.length + " OMR शीट तैयार हो रही हैं...";
-
-        const printContainer = document.getElementById("omrPrintContainer");
-        printContainer.innerHTML = "";
-
-        const tempCanvas = document.createElement("canvas");
-
-        for (let i = 0; i < targetList.length; i++) {
-          const a = targetList[i];
-          drawPortalOMR(a, tempCanvas);
-          const dataUrl = tempCanvas.toDataURL("image/png");
-
-          const pageDiv = document.createElement("div");
-          pageDiv.className = "omr-print-page";
-          pageDiv.innerHTML = `<img src="${dataUrl}" alt="OMR Sheet ${a.appNo}" />`;
-          printContainer.appendChild(pageDiv);
-        }
-
-        printContainer.classList.remove("hidden");
-        document.body.classList.add("omr-print-active");
-
-        setTimeout(() => {
-          window.print();
-          setTimeout(() => {
-            document.body.classList.remove("omr-print-active");
-            printContainer.classList.add("hidden");
-          }, 1000);
-        }, 400);
-
-      } catch (err) {
-        console.error("Batch Print Error:", err);
-        alert("OMR प्रिंटिंग में त्रुटि: " + err.message);
-      } finally {
-        if (textSpan) textSpan.innerText = origText;
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    // Admin OMR Preview Modal Controls
-    async function openAdminOMRModal() {
-      await loadPortalOmrTemplate();
-      const modal = document.getElementById("adminOmrModal");
-      modal.classList.remove("hidden");
-
-      adminOmrList = await fetchLiveGoogleSheetApplications(false);
-      renderAdminOmrApplicantList();
-
-      if (adminOmrList.length > 0 && !adminSelectedApplicant) {
-        selectAdminOmrApplicant(adminOmrList[0]);
-      }
-      lucide.createIcons();
-    }
-
-    function closeAdminOMRModal() {
-      document.getElementById("adminOmrModal").classList.add("hidden");
-    }
-
-    function setAdminModalOmrFilter(lvl) {
-      adminOmrFilter = lvl;
-      ["omrTabAll", "omrTabL1", "omrTabL2", "omrTabL3"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.remove("bg-indigo-600", "text-white", "shadow");
-          el.classList.add("text-slate-600");
-        }
-      });
-
-      if (lvl === "ALL") document.getElementById("omrTabAll").classList.add("bg-indigo-600", "text-white", "shadow");
-      if (lvl === "LEVEL-1") document.getElementById("omrTabL1").classList.add("bg-indigo-600", "text-white", "shadow");
-      if (lvl === "LEVEL-2") document.getElementById("omrTabL2").classList.add("bg-indigo-600", "text-white", "shadow");
-      if (lvl === "LEVEL-3") document.getElementById("omrTabL3").classList.add("bg-indigo-600", "text-white", "shadow");
-
-      renderAdminOmrApplicantList();
-    }
-
-    function renderAdminOmrApplicantList() {
-      const q = (document.getElementById("adminOmrSearchInput").value || "").trim().toLowerCase();
-      const container = document.getElementById("adminOmrApplicantList");
-      container.innerHTML = "";
-
-      const filtered = adminOmrList.filter(a => {
-        const matchLvl = (adminOmrFilter === "ALL") || (a.level || "").indexOf(adminOmrFilter) !== -1;
-        if (!matchLvl) return false;
-        if (!q) return true;
-        const text = (a.appNo + " " + a.name + " " + a.village + " " + (a.studentClass || "")).toLowerCase();
-        return text.indexOf(q) !== -1;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">कोई आवेदक नहीं मिला।</div>';
-        return;
-      }
-
-      filtered.forEach(a => {
-        const isSel = adminSelectedApplicant && String(adminSelectedApplicant.appNo) === String(a.appNo);
-        const card = document.createElement("div");
-        card.className = "p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 " +
-          (isSel ? "bg-amber-50 border-amber-500 shadow-sm" : "bg-slate-50 border-slate-200 hover:bg-slate-100");
-        card.onclick = () => selectAdminOmrApplicant(a);
-
-        let lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-600 text-white'>L-1</span>";
-        if ((a.level || "").indexOf("LEVEL-2") !== -1) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-600 text-white'>L-2</span>";
-        else if ((a.level || "").indexOf("LEVEL-3") !== -1) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white'>L-3</span>";
-
-        card.innerHTML = `
-          <div class="flex items-center gap-2 truncate">
-            <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${a.appNo}</span>
-            <div class="truncate">
-              <div class="flex items-center gap-1.5">
-                ${lvlTag}
-                <span class="text-xs font-bold text-slate-900 truncate uppercase">${a.name}</span>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate">${a.studentClass || a.class || ""} | ${a.village || ""}</p>
-            </div>
-          </div>
-          <button type="button" onclick="event.stopPropagation(); printSpecificApplicantOMR('${a.appNo}')" title="प्रिंट निकालें" class="p-1 rounded-lg bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 shrink-0">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-          </button>
-        `;
-        container.appendChild(card);
-      });
-
-      lucide.createIcons();
-    }
-
-    function selectAdminOmrApplicant(a) {
-      adminSelectedApplicant = a;
-      renderAdminOmrApplicantList();
-
-      document.getElementById("adminOmrPreviewLabel").innerText = "रोल नं: " + a.appNo + " | " + (a.name || "").toUpperCase() + " (" + (a.level || "") + ")";
-      drawPortalOMR(a, document.getElementById("adminOmrCanvas"));
-    }
-
-    function printSelectedAdminOMR() {
-      if (!adminSelectedApplicant) {
-        alert("कृपया पहले किसी आवेदक को चुनें!");
-        return;
-      }
-      printSpecificApplicantOMR(adminSelectedApplicant);
-    }
-
-    function downloadSelectedAdminOMRPNG() {
-      if (!adminSelectedApplicant) return;
-      const canvas = document.getElementById("adminOmrCanvas");
-      const link = document.createElement("a");
-      link.download = adminSelectedApplicant.appNo + "_" + (adminSelectedApplicant.name || 'STUDENT').replace(/\s+/g, '_') + "_OMR.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
-
-    // Auto-preload OMR template on startup
-    window.addEventListener("DOMContentLoaded", () => {
-      loadPortalOmrTemplate();
-    });
-  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3052,6 +2668,22 @@ ${url}
       }
     }
 
+    // Helper to format Google Sheets date string "Date(2026,10,28,19,57,18)" into "28/11/2026"
+    function formatGvizDate(val) {
+      if (!val) return "";
+      const str = val.toString().trim();
+      const match = str.match(/Date\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+),\s*(\d+),\s*(\d+))?\)/);
+      if (match) {
+        const y = parseInt(match[1]);
+        const m = parseInt(match[2]) + 1; // Google months are 0-indexed
+        const d = parseInt(match[3]);
+        const dd = d < 10 ? '0' + d : d;
+        const mm = m < 10 ? '0' + m : m;
+        return `${dd}/${mm}/${y}`;
+      }
+      return str;
+    }
+
     function parseGvizResponse(rawText, sheetName) {
       const match = rawText.match(/setResponse\(([\s\S]*)\);/);
       if (!match) return [];
@@ -3060,23 +2692,25 @@ ${url}
         const table = json.table || {};
         const rows = table.rows || [];
         const result = [];
-        
+
         rows.forEach(r => {
           if (!r || !r.c) return;
           const c = r.c;
           const getVal = (colIdx) => {
             const cell = c[colIdx];
             if (!cell || cell.v === null || cell.v === undefined) return '';
+            if (cell.f) return cell.f.toString().trim();
             if (typeof cell.v === 'string' && cell.v.startsWith('Date(')) {
-              return cell.f || cell.v;
+              return formatGvizDate(cell.v);
             }
-            return (cell.f || cell.v).toString().trim();
+            return cell.v.toString().trim();
           };
 
-          const appNo = getVal(1);
-          if (!appNo || appNo.toUpperCase() === "APPLICATION NO" || appNo.toUpperCase() === "SR NO") return;
-
-          const lvl = getVal(2) || sheetName;
+          // Try to detect layout:
+          // Layout A (13/14-col standard):
+          // col 0 = timestamp, col 1 = appNo, col 2 = level, col 3 = name (or examYear)
+          let appNo = getVal(1);
+          let lvl = getVal(2);
           let name = getVal(3);
           let father = getVal(4);
           let mother = getVal(5);
@@ -3088,8 +2722,25 @@ ${url}
           let rawFeeStatus = getVal(11);
           let utr = getVal(12);
 
+          // If col 0 is numeric like 1001, 2001, 3001 (no timestamp col)
+          const val0 = getVal(0);
+          if ((!appNo || isNaN(parseInt(appNo))) && val0 && !isNaN(parseInt(val0)) && parseInt(val0) >= 1000) {
+            appNo = val0;
+            lvl = getVal(1);
+            name = getVal(2);
+            father = getVal(3);
+            mother = getVal(4);
+            dob = getVal(5);
+            studentClass = getVal(6);
+            whatsapp = getVal(7);
+            tehsil = getVal(8);
+            village = getVal(9);
+            rawFeeStatus = getVal(10);
+            utr = getVal(11);
+          }
+
           // Handle 14-column format where col 3 is Exam Year:
-          if (name && (name.includes("2026") || name.includes("2027") || name.includes("2025"))) {
+          if (name && (name.includes("2026") || name.includes("2027") || name.includes("2025") || name === "2026-27")) {
             name = getVal(4);
             father = getVal(5);
             mother = getVal(6);
@@ -3102,7 +2753,26 @@ ${url}
             utr = getVal(13);
           }
 
-          if (!name) return; // Skip blank rows
+          // Skip header row
+          if (appNo.toUpperCase() === "APPLICATION NO" || appNo.toUpperCase() === "SR NO" || name.toUpperCase() === "CANDIDATE NAME" || name.toUpperCase() === "NAME") {
+            return;
+          }
+
+          // If no appNo or name, skip blank row
+          if (!appNo && !name) return;
+
+          // Normalize appNo
+          appNo = appNo.replace(/\.0$/, "").trim();
+          whatsapp = whatsapp.replace(/\.0$/, "").trim();
+          utr = utr.replace(/\.0$/, "").trim();
+
+          // Deduce Level if missing
+          const num = parseInt(appNo) || 0;
+          if (!lvl || lvl.trim() === "") {
+            if (num >= 3000 && num < 4000) lvl = "LEVEL-3 (CLASS 5-8)";
+            else if (num >= 2000 && num < 3000) lvl = "LEVEL-2 (CLASS 9-12)";
+            else lvl = "LEVEL-1 (12TH ABOVE)";
+          }
 
           // STRICT ENFORCEMENT: Level-1 = ₹20, Level-2 = ₹20, Level-3 = ₹10
           const lvlUpper = (lvl || "").toUpperCase();
@@ -3111,38 +2781,37 @@ ${url}
           let feeAmount = 20;
           let feeStatusText = "PAID (₹20)";
 
-          if (lvlUpper.includes("LEVEL-3") || lvlUpper.includes("CLASS 5") || lvlUpper.includes("कक्षा 5")) {
+          if (lvlUpper.includes("LEVEL-3") || lvlUpper.includes("CLASS 5") || lvlUpper.includes("कक्षा 5") || (num >= 3000 && num < 4000)) {
             feeAmount = 10;
             feeStatusText = "PAID (₹10)";
           } else {
-            // Level-1 and Level-2 are strictly ₹20
             feeAmount = 20;
             feeStatusText = "PAID (₹20)";
           }
 
           // Admin Free Bypass
-          if (feeUpper.includes("FREE") || feeUpper.includes("EXEMPT") || feeUpper.includes("BYPASS") || utr === "ADMIN_BYPASS_NO_UTR") {
+          if (feeUpper.includes("FREE") || feeUpper.includes("EXEMPT") || feeUpper.includes("BYPASS") || utr === "ADMIN_BYPASS_NO_UTR" || utr.startsWith("ADMIN-FREE")) {
             feeAmount = 0;
             feeStatusText = "FREE (BYPASS)";
           }
 
           result.push({
-            timestamp: getVal(0),
-            appNo: appNo.replace(/\.0$/, ""),
+            timestamp: formatGvizDate(getVal(0)),
+            appNo: appNo || num.toString(),
             level: lvl,
             examYear: "2026-27",
             name: (name || "").toUpperCase(),
             father: (father || "").toUpperCase(),
             mother: (mother || "").toUpperCase(),
-            dob: dob,
+            dob: formatGvizDate(dob),
             studentClass: (studentClass || "").toUpperCase(),
-            whatsapp: whatsapp.replace(/\.0$/, ""),
+            whatsapp: whatsapp,
             tehsil: (tehsil || "").toUpperCase(),
             village: (village || "").toUpperCase(),
             feeStatus: feeStatusText,
             feeAmount: feeAmount,
-            utr: utr.replace(/\.0$/, ""),
-            dateStr: getVal(0) || new Date().toLocaleString('en-IN')
+            utr: utr,
+            dateStr: formatGvizDate(getVal(0)) || new Date().toLocaleDateString('en-IN')
           });
         });
 
@@ -3196,32 +2865,39 @@ ${url}
       const syncStatusText = document.getElementById("adminSyncStatusText");
       const syncSpinIcon = document.getElementById("adminSyncSpinIcon");
       if (syncSpinIcon) syncSpinIcon.classList.add("animate-spin");
-      if (syncStatusText) syncStatusText.innerText = "Google Sheet से लाइव डेटा लोड हो रहा है...";
+      if (syncStatusText) syncStatusText.innerText = "Google Sheet से सम्पूर्ण लाइव डेटा लोड हो रहा है...";
 
       try {
-        const [l1, l2, l3, fallback] = await Promise.all([
-          fetchGoogleSheetTab('Level-1', sheetId),
-          fetchGoogleSheetTab('Level-2', sheetId),
-          fetchGoogleSheetTab('Level-3', sheetId),
-          fetchGoogleSheetTab('Sheet1', sheetId)
-        ]);
+        // Query all tab variants in Google Sheet
+        const tabsToFetch = [
+          'Level-1', 'Level-2', 'Level-3',
+          'Applications', 'Sheet1', 'Form Responses 1',
+          'Level 1', 'Level 2', 'Level 3'
+        ];
+
+        const tabResults = await Promise.all(
+          tabsToFetch.map(tab => fetchGoogleSheetTab(tab, sheetId).catch(() => []))
+        );
 
         const allMap = new Map();
 
-        // 1. Add records from Level-1, Level-2, Level-3
-        [...l1, ...l2, ...l3].forEach(item => {
-          if (!item.appNo && !item.name) return;
-          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
-          allMap.set(key, item);
-        });
-
-        // 2. Add fallback from Sheet1 if not already present
-        fallback.forEach(item => {
-          if (!item.appNo && !item.name) return;
-          const key = (item.appNo || '') + '_' + (item.utr || '') + '_' + (item.name || '');
-          if (!allMap.has(key)) {
-            allMap.set(key, item);
-          }
+        tabResults.forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(item => {
+            if (!item.appNo && !item.name) return;
+            // Primary unique key: appNo if valid, else name + utr
+            const key = item.appNo ? ("APP_" + item.appNo) : ("NAME_" + item.name + "_" + (item.utr || ""));
+            if (!allMap.has(key)) {
+              allMap.set(key, item);
+            } else {
+              // Merge if existing item has fewer details
+              const existing = allMap.get(key);
+              if (!existing.father && item.father) existing.father = item.father;
+              if (!existing.studentClass && item.studentClass) existing.studentClass = item.studentClass;
+              if (!existing.village && item.village) existing.village = item.village;
+              if (!existing.utr && item.utr) existing.utr = item.utr;
+            }
+          });
         });
 
         // STRICT REQUIREMENT: Delete local application memory - NEVER read from localStorage
@@ -3474,42 +3150,64 @@ ${url}
       function formatRow(a, idx) {
         return {
           "SR NO": idx + 1,
-          "APPLICATION NO": a.appNo,
-          "LEVEL": a.level,
+          "APPLICATION NO": a.appNo || "",
+          "LEVEL": a.level || "",
           "EXAM YEAR": a.examYear || "2026-27",
-          "STUDENT NAME": a.name,
-          "FATHER/HUSBAND NAME": a.father,
-          "MOTHER NAME": a.mother,
-          "DATE OF BIRTH": a.dob,
-          "CLASS": a.studentClass,
-          "WHATSAPP NUMBER": a.whatsapp,
-          "TEHSIL": a.tehsil,
-          "VILLAGE": a.village,
-          "FEES STATUS": a.feeStatus, // Strictly PAID (₹20) for Level-1 & Level-2, PAID (₹10) for Level-3
-          "UTR NUMBER": a.utr,
+          "STUDENT NAME": a.name || "",
+          "FATHER/HUSBAND NAME": a.father || "",
+          "MOTHER NAME": a.mother || "",
+          "DATE OF BIRTH": a.dob || "",
+          "CLASS": a.studentClass || "",
+          "WHATSAPP NUMBER": a.whatsapp || "",
+          "TEHSIL": a.tehsil || "",
+          "VILLAGE": a.village || "",
+          "FEES STATUS": a.feeStatus || "",
+          "UTR NUMBER": a.utr || "",
           "REGISTRATION DATE": a.dateStr || a.timestamp || ""
         };
       }
 
-      const l1 = allApps.filter(a => (a.level || "").indexOf("LEVEL-1") !== -1).map(formatRow);
-      const l2 = allApps.filter(a => (a.level || "").indexOf("LEVEL-2") !== -1).map(formatRow);
-      const l3 = allApps.filter(a => (a.level || "").indexOf("LEVEL-3") !== -1).map(formatRow);
+      // 1. All Applicants (सम्पूर्ण सूची)
+      const allRows = allApps.map(formatRow);
+
+      // Helper filters by level & roll number range
+      function isL1(a) {
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        return lvl.includes("LEVEL-1") || lvl.includes("LEVEL 1") || lvl.includes("L-1") || lvl.includes("12TH") || (num >= 1000 && num < 2000);
+      }
+      function isL2(a) {
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        return lvl.includes("LEVEL-2") || lvl.includes("LEVEL 2") || lvl.includes("L-2") || lvl.includes("CLASS 9") || lvl.includes("CLASS 10") || lvl.includes("CLASS 11") || lvl.includes("CLASS 12") || (num >= 2000 && num < 3000);
+      }
+      function isL3(a) {
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        return lvl.includes("LEVEL-3") || lvl.includes("LEVEL 3") || lvl.includes("L-3") || lvl.includes("CLASS 5") || lvl.includes("CLASS 6") || lvl.includes("CLASS 7") || lvl.includes("CLASS 8") || (num >= 3000 && num < 4000);
+      }
+
+      const l1 = allApps.filter(isL1).map(formatRow);
+      const l2 = allApps.filter(isL2).map(formatRow);
+      const l3 = allApps.filter(isL3).map(formatRow);
 
       const wb = XLSX.utils.book_new();
 
+      // Master sheet: All Applicants (सम्पूर्ण सूची)
+      const wsAll = XLSX.utils.json_to_sheet(allRows);
       const ws1 = XLSX.utils.json_to_sheet(l1.length ? l1 : [{ "NOTE": "No Level-1 applications yet" }]);
       const ws2 = XLSX.utils.json_to_sheet(l2.length ? l2 : [{ "NOTE": "No Level-2 applications yet" }]);
       const ws3 = XLSX.utils.json_to_sheet(l3.length ? l3 : [{ "NOTE": "No Level-3 applications yet" }]);
 
+      XLSX.utils.book_append_sheet(wb, wsAll, "All-Applicants");
       XLSX.utils.book_append_sheet(wb, ws1, "Level-1");
       XLSX.utils.book_append_sheet(wb, ws2, "Level-2");
       XLSX.utils.book_append_sheet(wb, ws3, "Level-3");
 
       const cfg = getSettings();
-      XLSX.writeFile(wb, `GK_Exam_${cfg.examYear || "2026-27"}_Applications_MultiSheet.xlsx`);
+      XLSX.writeFile(wb, `GK_Exam_${cfg.examYear || "2026-27"}_All_Applications_Complete.xlsx`);
     }
 
-    // DOWNLOAD ALL APPLICANTS REPORT AS PDF (STRICTLY FROM GOOGLE SHEET - ZERO LOCAL STORAGE)
     async function downloadAllApplicationsPDF() {
       const allApps = await fetchLiveGoogleSheetApplications(false);
       if (!allApps || allApps.length === 0) {
@@ -3553,6 +3251,420 @@ ${url}
         reportEl.classList.add("hidden");
       });
     }
+
+  
+    // =========================================================================
+    // OMR SHEET GENERATION & BATCH PRINT ENGINE (ZIPGRADE 100-Q COMPATIBLE)
+    // =========================================================================
+    const OMR_COLS_X = [524, 588, 652, 716, 780, 844, 908, 971, 1035];
+    const OMR_DIGITS_Y = [470, 540, 611, 685, 756, 830, 903, 973, 1048, 1120];
+    const OMR_BUBBLE_RADIUS = 22;
+
+    let portalOmrMasterImg = null;
+    let currentSlipApplicantData = null;
+    let adminOmrList = [];
+    let adminOmrFilter = "ALL";
+    let adminSelectedApplicant = null;
+
+    // Load Master Template with fallback chain
+    function loadPortalOmrTemplate() {
+      return new Promise((resolve) => {
+        if (portalOmrMasterImg && portalOmrMasterImg.complete && portalOmrMasterImg.naturalWidth > 0) {
+          return resolve(portalOmrMasterImg);
+        }
+
+        const fallbacks = [
+          "assets/omr_sheet_template.png",
+          "./assets/omr_sheet_template.png",
+          "template/100_Q_OMRSHEET_MASTER.png",
+          "./template/100_Q_OMRSHEET_MASTER.png",
+          "100 Q OMRSHEET 4 OPTION.png",
+          "https://raw.githubusercontent.com/yadavnagji-web/gk-exam-portal/main/assets/omr_sheet_template.png"
+        ];
+
+        let cur = 0;
+        function tryNext() {
+          if (cur >= fallbacks.length) {
+            console.warn("Could not load OMR master template from any fallback!");
+            return resolve(null);
+          }
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            portalOmrMasterImg = img;
+            console.log("✅ Master OMR Sheet Loaded:", img.naturalWidth, "x", img.naturalHeight, "from", img.src);
+            resolve(img);
+          };
+          img.onerror = () => {
+            cur++;
+            tryNext();
+          };
+          img.src = fallbacks[cur];
+        }
+
+        tryNext();
+      });
+    }
+
+    // Draw single OMR sheet onto an HTML5 Canvas
+    function drawPortalOMR(applicant, canvas) {
+      if (!portalOmrMasterImg) return;
+
+      const W = 2364;
+      const H = 3075;
+      canvas.width = W;
+      canvas.height = H;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(portalOmrMasterImg, 0, 0, W, H);
+
+      const appNo = String(applicant.appNo || "").trim();
+      const name = String(applicant.name || "").trim().toUpperCase();
+      const studentClass = String(applicant.studentClass || applicant.class || "").trim().toUpperCase();
+      const level = String(applicant.level || "").trim().toUpperCase();
+
+      let quiz = applicant.quiz || "";
+      if (!quiz) {
+        if (level.indexOf("LEVEL-1") !== -1 || level.indexOf("100") !== -1) quiz = "GK EXAM 2026-27 (L-1)";
+        else if (level.indexOf("LEVEL-2") !== -1 || level.indexOf("200") !== -1) quiz = "GK EXAM 2026-27 (L-2)";
+        else if (level.indexOf("LEVEL-3") !== -1 || level.indexOf("300") !== -1) quiz = "GK EXAM 2026-27 (L-3)";
+        else quiz = "GK EXAM 2026-27";
+      }
+
+      // Pad Roll No to 9 Digits (ZipGrade Scanner Format)
+      const digits9 = appNo.padStart(9, "0").slice(-9);
+
+      // 1. Fill ZipGrade ID (Roll No) Digits in Box & Blacken Bubbles
+      for (let i = 0; i < 9; i++) {
+        const ch = digits9[i];
+        const cx = OMR_COLS_X[i];
+
+        // Draw digit in box
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 46px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ch, cx, 392);
+
+        // Fill bubble circle
+        const d = parseInt(ch, 10);
+        if (!isNaN(d) && d >= 0 && d <= 9) {
+          const cy = OMR_DIGITS_Y[d];
+          ctx.beginPath();
+          ctx.arc(cx, cy, OMR_BUBBLE_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f0f0f";
+          ctx.fill();
+        }
+      }
+
+      // 2. Write Name (Header Box 1)
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      let nameFontSize = 42;
+      ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
+      let nameWidth = ctx.measureText(name).width;
+      if (nameWidth > 580) {
+        nameFontSize = Math.max(26, Math.floor(42 * 580 / nameWidth));
+        ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(name, 505, 240);
+
+      // 3. Write Class (Header Box 2)
+      let classFontSize = 40;
+      ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
+      let classWidth = ctx.measureText(studentClass).width;
+      if (classWidth > 440) {
+        classFontSize = Math.max(24, Math.floor(40 * 440 / classWidth));
+        ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(studentClass, 1145, 240);
+
+      // 4. Write Quiz (Header Box 3)
+      let quizFontSize = 36;
+      ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
+      let quizWidth = ctx.measureText(quiz).width;
+      if (quizWidth > 440) {
+        quizFontSize = Math.max(22, Math.floor(36 * 440 / quizWidth));
+        ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(quiz, 1640, 240);
+    }
+
+    // Print Single OMR directly from the current registration slip
+    async function printSlipOMR() {
+      await loadPortalOmrTemplate();
+      let target = currentSlipApplicantData;
+      if (!target || !target.appNo) {
+        target = {
+          appNo: document.getElementById("slipAppNo") ? document.getElementById("slipAppNo").innerText : "1001",
+          name: document.getElementById("slipName") ? document.getElementById("slipName").innerText : "",
+          studentClass: document.getElementById("slipClass") ? document.getElementById("slipClass").innerText : "",
+          level: document.getElementById("slipLevelBadge") ? document.getElementById("slipLevelBadge").innerText : "LEVEL-1",
+          village: document.getElementById("slipVillage") ? document.getElementById("slipVillage").innerText : ""
+        };
+      }
+      await printSpecificApplicantOMR(target);
+    }
+
+    // Print Specific Applicant OMR (by object or appNo)
+    async function printSpecificApplicantOMR(applicantOrAppNo) {
+      await loadPortalOmrTemplate();
+
+      let target = applicantOrAppNo;
+      if (typeof applicantOrAppNo === 'string' || typeof applicantOrAppNo === 'number') {
+        const allApps = await fetchLiveGoogleSheetApplications(false);
+        target = allApps.find(a => String(a.appNo) === String(applicantOrAppNo));
+        if (!target) {
+          alert("आवेदक विवरण नहीं मिला!");
+          return;
+        }
+      }
+
+      const tempCanvas = document.createElement("canvas");
+      drawPortalOMR(target, tempCanvas);
+
+      const printContainer = document.getElementById("omrPrintContainer");
+      if (!printContainer) return;
+
+      printContainer.innerHTML = `
+        <div class="omr-print-page">
+          <img src="${tempCanvas.toDataURL('image/png')}" alt="OMR Sheet ${target.appNo}" />
+        </div>
+      `;
+
+      printContainer.classList.remove("hidden");
+      document.body.classList.add("omr-print-active");
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("omr-print-active");
+          printContainer.classList.add("hidden");
+        }, 800);
+      }, 300);
+    }
+
+    // One-Click Batch Print All Applicants OMR Sheets (A4 Multi-page)
+    async function batchPrintAllOMRSheets() {
+      await loadPortalOmrTemplate();
+
+      const btn = document.getElementById("btnAdminBatchPrintOMR");
+      const textSpan = document.getElementById("btnAdminBatchPrintText");
+      const origText = textSpan ? textSpan.innerText : "🖨️ सभी OMR 1-क्लिक प्रिंट करें (A4)";
+
+      if (textSpan) textSpan.innerText = "डेटा लोड हो रहा है...";
+      if (btn) btn.disabled = true;
+
+      try {
+        const allApps = await fetchLiveGoogleSheetApplications(false);
+        if (!allApps || allApps.length === 0) {
+          alert("Google Sheet में अभी कोई आवेदक दर्ज नहीं है!");
+          return;
+        }
+
+        const filterLvl = document.getElementById("adminOmrLevelFilter") ? document.getElementById("adminOmrLevelFilter").value : "ALL";
+        let targetList = allApps;
+        if (filterLvl !== "ALL") {
+          targetList = allApps.filter(a => {
+            const lvl = (a.level || "").toUpperCase();
+            const num = parseInt(a.appNo) || 0;
+            if (filterLvl === "LEVEL-1") return lvl.indexOf("LEVEL-1") !== -1 || lvl.indexOf("LEVEL 1") !== -1 || (num >= 1000 && num < 2000);
+            if (filterLvl === "LEVEL-2") return lvl.indexOf("LEVEL-2") !== -1 || lvl.indexOf("LEVEL 2") !== -1 || (num >= 2000 && num < 3000);
+            if (filterLvl === "LEVEL-3") return lvl.indexOf("LEVEL-3") !== -1 || lvl.indexOf("LEVEL 3") !== -1 || (num >= 3000 && num < 4000);
+            return true;
+          });
+        }
+
+        if (targetList.length === 0) {
+          alert(filterLvl + " के लिए कोई आवेदक नहीं मिला!");
+          return;
+        }
+
+        if (textSpan) textSpan.innerText = targetList.length + " OMR शीट तैयार हो रही हैं...";
+
+        const printContainer = document.getElementById("omrPrintContainer");
+        printContainer.innerHTML = "";
+
+        const tempCanvas = document.createElement("canvas");
+
+        for (let i = 0; i < targetList.length; i++) {
+          const a = targetList[i];
+          drawPortalOMR(a, tempCanvas);
+          const dataUrl = tempCanvas.toDataURL("image/png");
+
+          const pageDiv = document.createElement("div");
+          pageDiv.className = "omr-print-page";
+          pageDiv.innerHTML = `<img src="${dataUrl}" alt="OMR Sheet ${a.appNo}" />`;
+          printContainer.appendChild(pageDiv);
+        }
+
+        printContainer.classList.remove("hidden");
+        document.body.classList.add("omr-print-active");
+
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("omr-print-active");
+            printContainer.classList.add("hidden");
+          }, 1000);
+        }, 400);
+
+      } catch (err) {
+        console.error("Batch Print Error:", err);
+        alert("OMR प्रिंटिंग में त्रुटि: " + err.message);
+      } finally {
+        if (textSpan) textSpan.innerText = origText;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Admin OMR Preview Modal Controls
+    async function openAdminOMRModal() {
+      await loadPortalOmrTemplate();
+      const modal = document.getElementById("adminOmrModal");
+      if (!modal) {
+        alert("OMR Modal नहीं मिला!");
+        return;
+      }
+      modal.classList.remove("hidden");
+
+      adminOmrList = await fetchLiveGoogleSheetApplications(false);
+      renderAdminOmrApplicantList();
+
+      if (adminOmrList.length > 0 && !adminSelectedApplicant) {
+        selectAdminOmrApplicant(adminOmrList[0]);
+      }
+      lucide.createIcons();
+    }
+
+    function closeAdminOMRModal() {
+      const modal = document.getElementById("adminOmrModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function setAdminModalOmrFilter(lvl) {
+      adminOmrFilter = lvl;
+      ["omrTabAll", "omrTabL1", "omrTabL2", "omrTabL3"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove("bg-indigo-600", "text-white", "shadow");
+          el.classList.add("text-slate-600");
+        }
+      });
+
+      if (lvl === "ALL") document.getElementById("omrTabAll")?.classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-1") document.getElementById("omrTabL1")?.classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-2") document.getElementById("omrTabL2")?.classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-3") document.getElementById("omrTabL3")?.classList.add("bg-indigo-600", "text-white", "shadow");
+
+      renderAdminOmrApplicantList();
+    }
+
+    function renderAdminOmrApplicantList() {
+      const q = (document.getElementById("adminOmrSearchInput")?.value || "").trim().toLowerCase();
+      const container = document.getElementById("adminOmrApplicantList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const filtered = adminOmrList.filter(a => {
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        let matchLvl = (adminOmrFilter === "ALL");
+        if (adminOmrFilter === "LEVEL-1") matchLvl = (lvl.indexOf("LEVEL-1") !== -1 || lvl.indexOf("LEVEL 1") !== -1 || (num >= 1000 && num < 2000));
+        if (adminOmrFilter === "LEVEL-2") matchLvl = (lvl.indexOf("LEVEL-2") !== -1 || lvl.indexOf("LEVEL 2") !== -1 || (num >= 2000 && num < 3000));
+        if (adminOmrFilter === "LEVEL-3") matchLvl = (lvl.indexOf("LEVEL-3") !== -1 || lvl.indexOf("LEVEL 3") !== -1 || (num >= 3000 && num < 4000));
+
+        if (!matchLvl) return false;
+        if (!q) return true;
+        const text = (a.appNo + " " + a.name + " " + a.village + " " + (a.studentClass || "")).toLowerCase();
+        return text.indexOf(q) !== -1;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">कोई आवेदक नहीं मिला।</div>';
+        return;
+      }
+
+      filtered.forEach(a => {
+        const isSel = adminSelectedApplicant && String(adminSelectedApplicant.appNo) === String(a.appNo);
+        const card = document.createElement("div");
+        card.className = "p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 " +
+          (isSel ? "bg-amber-50 border-amber-500 shadow-sm" : "bg-slate-50 border-slate-200 hover:bg-slate-100");
+        card.onclick = () => selectAdminOmrApplicant(a);
+
+        let lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-600 text-white'>L-1</span>";
+        if ((a.level || "").indexOf("LEVEL-2") !== -1 || (a.appNo && a.appNo.startsWith("2"))) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-600 text-white'>L-2</span>";
+        else if ((a.level || "").indexOf("LEVEL-3") !== -1 || (a.appNo && a.appNo.startsWith("3"))) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white'>L-3</span>";
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 truncate">
+            <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${a.appNo}</span>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                ${lvlTag}
+                <span class="text-xs font-bold text-slate-900 truncate uppercase">${a.name}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">${a.studentClass || a.class || ""} | ${a.village || ""}</p>
+            </div>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); printSpecificApplicantOMR('${a.appNo}')" title="प्रिंट निकालें" class="p-1 rounded-lg bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 shrink-0">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function selectAdminOmrApplicant(a) {
+      adminSelectedApplicant = a;
+      renderAdminOmrApplicantList();
+
+      const label = document.getElementById("adminOmrPreviewLabel");
+      if (label) label.innerText = "रोल नं: " + a.appNo + " | " + (a.name || "").toUpperCase() + " (" + (a.level || "") + ")";
+      const canvas = document.getElementById("adminOmrCanvas");
+      if (canvas) drawPortalOMR(a, canvas);
+    }
+
+    function printSelectedAdminOMR() {
+      if (!adminSelectedApplicant) {
+        alert("कृपया पहले किसी आवेदक को चुनें!");
+        return;
+      }
+      printSpecificApplicantOMR(adminSelectedApplicant);
+    }
+
+    function downloadSelectedAdminOMRPNG() {
+      if (!adminSelectedApplicant) return;
+      const canvas = document.getElementById("adminOmrCanvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = adminSelectedApplicant.appNo + "_" + (adminSelectedApplicant.name || 'STUDENT').replace(/\s+/g, '_') + "_OMR.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // Preload template
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPortalOmrTemplate();
+    });
+
+  
+    // Explicit global window bindings for inline HTML onclick handlers
+    window.batchPrintAllOMRSheets = batchPrintAllOMRSheets;
+    window.openAdminOMRModal = openAdminOMRModal;
+    window.closeAdminOMRModal = closeAdminOMRModal;
+    window.setAdminModalOmrFilter = setAdminModalOmrFilter;
+    window.printSelectedAdminOMR = printSelectedAdminOMR;
+    window.downloadSelectedAdminOMRPNG = downloadSelectedAdminOMRPNG;
+    window.printSpecificApplicantOMR = printSpecificApplicantOMR;
+    window.printSlipOMR = printSlipOMR;
+    window.exportToMultiSheetExcel = exportToMultiSheetExcel;
+    window.downloadAllApplicationsPDF = downloadAllApplicationsPDF;
+    window.syncAndRefreshAdminDashboard = syncAndRefreshAdminDashboard;
 
   </script>
 
