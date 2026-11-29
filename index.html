@@ -5,7 +5,391 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>GK EXAMINATION | वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता</title>
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com">
+    // =========================================================================
+    // OMR SHEET GENERATION & BATCH PRINT ENGINE (ZIPGRADE 100-Q COMPATIBLE)
+    // =========================================================================
+    const OMR_COLS_X = [524, 588, 652, 716, 780, 844, 908, 971, 1035];
+    const OMR_DIGITS_Y = [470, 540, 611, 685, 756, 830, 903, 973, 1048, 1120];
+    const OMR_BUBBLE_RADIUS = 22;
+
+    let portalOmrMasterImg = null;
+    let currentSlipApplicantData = null;
+    let adminOmrList = [];
+    let adminOmrFilter = "ALL";
+    let adminSelectedApplicant = null;
+
+    // Hook populateSlip to record current applicant data for instant OMR print
+    const originalPopulateSlip = window.populateSlip;
+    window.populateSlip = function(a) {
+      currentSlipApplicantData = a;
+      if (typeof originalPopulateSlip === 'function') {
+        originalPopulateSlip(a);
+      }
+    };
+
+    // Load Master Template with fallback chain
+    function loadPortalOmrTemplate() {
+      return new Promise((resolve) => {
+        if (portalOmrMasterImg && portalOmrMasterImg.complete && portalOmrMasterImg.naturalWidth > 0) {
+          return resolve(portalOmrMasterImg);
+        }
+
+        const fallbacks = [
+          "assets/omr_sheet_template.png",
+          "./assets/omr_sheet_template.png",
+          "template/100_Q_OMRSHEET_MASTER.png",
+          "./template/100_Q_OMRSHEET_MASTER.png",
+          "100 Q OMRSHEET 4 OPTION.png",
+          "https://raw.githubusercontent.com/yadavnagji-web/gk-exam-portal/main/assets/omr_sheet_template.png"
+        ];
+
+        let cur = 0;
+        function tryNext() {
+          if (cur >= fallbacks.length) {
+            console.warn("Could not load OMR master template from any fallback!");
+            return resolve(null);
+          }
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            portalOmrMasterImg = img;
+            console.log("✅ Master OMR Sheet Loaded:", img.naturalWidth, "x", img.naturalHeight, "from", img.src);
+            resolve(img);
+          };
+          img.onerror = () => {
+            cur++;
+            tryNext();
+          };
+          img.src = fallbacks[cur];
+        }
+
+        tryNext();
+      });
+    }
+
+    // Draw single OMR sheet onto an HTML5 Canvas
+    function drawPortalOMR(applicant, canvas) {
+      if (!portalOmrMasterImg) return;
+
+      const W = 2364;
+      const H = 3075;
+      canvas.width = W;
+      canvas.height = H;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(portalOmrMasterImg, 0, 0, W, H);
+
+      const appNo = String(applicant.appNo || "").trim();
+      const name = String(applicant.name || "").trim().toUpperCase();
+      const studentClass = String(applicant.studentClass || applicant.class || "").trim().toUpperCase();
+      const level = String(applicant.level || "").trim().toUpperCase();
+
+      let quiz = applicant.quiz || "";
+      if (!quiz) {
+        if (level.indexOf("LEVEL-1") !== -1) quiz = "GK EXAM 2026-27 (L-1)";
+        else if (level.indexOf("LEVEL-2") !== -1) quiz = "GK EXAM 2026-27 (L-2)";
+        else if (level.indexOf("LEVEL-3") !== -1) quiz = "GK EXAM 2026-27 (L-3)";
+        else quiz = "GK EXAM 2026-27";
+      }
+
+      // Pad Roll No to 9 Digits (ZipGrade Scanner Format)
+      const digits9 = appNo.padStart(9, "0").slice(-9);
+
+      // 1. Fill ZipGrade ID (Roll No) Digits in Box & Blacken Bubbles
+      for (let i = 0; i < 9; i++) {
+        const ch = digits9[i];
+        const cx = OMR_COLS_X[i];
+
+        // Draw digit in box
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 46px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ch, cx, 392);
+
+        // Fill bubble circle
+        const d = parseInt(ch, 10);
+        if (!isNaN(d) && d >= 0 && d <= 9) {
+          const cy = OMR_DIGITS_Y[d];
+          ctx.beginPath();
+          ctx.arc(cx, cy, OMR_BUBBLE_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f0f0f";
+          ctx.fill();
+        }
+      }
+
+      // 2. Write Name (Header Box 1)
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      let nameFontSize = 42;
+      ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
+      let nameWidth = ctx.measureText(name).width;
+      if (nameWidth > 580) {
+        nameFontSize = Math.max(26, Math.floor(42 * 580 / nameWidth));
+        ctx.font = "bold " + nameFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(name, 505, 240);
+
+      // 3. Write Class (Header Box 2)
+      let classFontSize = 40;
+      ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
+      let classWidth = ctx.measureText(studentClass).width;
+      if (classWidth > 440) {
+        classFontSize = Math.max(24, Math.floor(40 * 440 / classWidth));
+        ctx.font = "bold " + classFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(studentClass, 1145, 240);
+
+      // 4. Write Quiz (Header Box 3)
+      let quizFontSize = 36;
+      ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
+      let quizWidth = ctx.measureText(quiz).width;
+      if (quizWidth > 440) {
+        quizFontSize = Math.max(22, Math.floor(36 * 440 / quizWidth));
+        ctx.font = "bold " + quizFontSize + "px Arial, sans-serif";
+      }
+      ctx.fillText(quiz, 1640, 240);
+    }
+
+    // Print Single OMR directly from the current registration slip
+    async function printSlipOMR() {
+      await loadPortalOmrTemplate();
+      let target = currentSlipApplicantData;
+      if (!target || !target.appNo) {
+        target = {
+          appNo: document.getElementById("slipAppNo") ? document.getElementById("slipAppNo").innerText : "1001",
+          name: document.getElementById("slipName") ? document.getElementById("slipName").innerText : "",
+          studentClass: document.getElementById("slipClass") ? document.getElementById("slipClass").innerText : "",
+          level: document.getElementById("slipLevelBadge") ? document.getElementById("slipLevelBadge").innerText : "LEVEL-1",
+          village: document.getElementById("slipVillage") ? document.getElementById("slipVillage").innerText : ""
+        };
+      }
+      await printSpecificApplicantOMR(target);
+    }
+
+    // Print Specific Applicant OMR (by object or appNo)
+    async function printSpecificApplicantOMR(applicantOrAppNo) {
+      await loadPortalOmrTemplate();
+
+      let target = applicantOrAppNo;
+      if (typeof applicantOrAppNo === 'string' || typeof applicantOrAppNo === 'number') {
+        const allApps = await fetchLiveGoogleSheetApplications(false);
+        target = allApps.find(a => String(a.appNo) === String(applicantOrAppNo));
+        if (!target) {
+          alert("आवेदक विवरण नहीं मिला!");
+          return;
+        }
+      }
+
+      const tempCanvas = document.createElement("canvas");
+      drawPortalOMR(target, tempCanvas);
+
+      const printContainer = document.getElementById("omrPrintContainer");
+      printContainer.innerHTML = `
+        <div class="omr-print-page">
+          <img src="${tempCanvas.toDataURL('image/png')}" alt="OMR Sheet ${target.appNo}" />
+        </div>
+      `;
+
+      printContainer.classList.remove("hidden");
+      document.body.classList.add("omr-print-active");
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("omr-print-active");
+          printContainer.classList.add("hidden");
+        }, 800);
+      }, 300);
+    }
+
+    // One-Click Batch Print All Applicants OMR Sheets (A4 Multi-page)
+    async function batchPrintAllOMRSheets() {
+      await loadPortalOmrTemplate();
+
+      const btn = document.getElementById("btnAdminBatchPrintOMR");
+      const textSpan = document.getElementById("btnAdminBatchPrintText");
+      const origText = textSpan ? textSpan.innerText : "🖨️ सभी OMR 1-क्लिक प्रिंट करें (A4)";
+
+      if (textSpan) textSpan.innerText = "डेटा लोड हो रहा है...";
+      if (btn) btn.disabled = true;
+
+      try {
+        const allApps = await fetchLiveGoogleSheetApplications(false);
+        if (!allApps || allApps.length === 0) {
+          alert("Google Sheet में अभी कोई आवेदक दर्ज नहीं है!");
+          return;
+        }
+
+        const filterLvl = document.getElementById("adminOmrLevelFilter") ? document.getElementById("adminOmrLevelFilter").value : "ALL";
+        let targetList = allApps;
+        if (filterLvl !== "ALL") {
+          targetList = allApps.filter(a => (a.level || "").indexOf(filterLvl) !== -1);
+        }
+
+        if (targetList.length === 0) {
+          alert(filterLvl + " के लिए कोई आवेदक नहीं मिला!");
+          return;
+        }
+
+        if (textSpan) textSpan.innerText = targetList.length + " OMR शीट तैयार हो रही हैं...";
+
+        const printContainer = document.getElementById("omrPrintContainer");
+        printContainer.innerHTML = "";
+
+        const tempCanvas = document.createElement("canvas");
+
+        for (let i = 0; i < targetList.length; i++) {
+          const a = targetList[i];
+          drawPortalOMR(a, tempCanvas);
+          const dataUrl = tempCanvas.toDataURL("image/png");
+
+          const pageDiv = document.createElement("div");
+          pageDiv.className = "omr-print-page";
+          pageDiv.innerHTML = `<img src="${dataUrl}" alt="OMR Sheet ${a.appNo}" />`;
+          printContainer.appendChild(pageDiv);
+        }
+
+        printContainer.classList.remove("hidden");
+        document.body.classList.add("omr-print-active");
+
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("omr-print-active");
+            printContainer.classList.add("hidden");
+          }, 1000);
+        }, 400);
+
+      } catch (err) {
+        console.error("Batch Print Error:", err);
+        alert("OMR प्रिंटिंग में त्रुटि: " + err.message);
+      } finally {
+        if (textSpan) textSpan.innerText = origText;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Admin OMR Preview Modal Controls
+    async function openAdminOMRModal() {
+      await loadPortalOmrTemplate();
+      const modal = document.getElementById("adminOmrModal");
+      modal.classList.remove("hidden");
+
+      adminOmrList = await fetchLiveGoogleSheetApplications(false);
+      renderAdminOmrApplicantList();
+
+      if (adminOmrList.length > 0 && !adminSelectedApplicant) {
+        selectAdminOmrApplicant(adminOmrList[0]);
+      }
+      lucide.createIcons();
+    }
+
+    function closeAdminOMRModal() {
+      document.getElementById("adminOmrModal").classList.add("hidden");
+    }
+
+    function setAdminModalOmrFilter(lvl) {
+      adminOmrFilter = lvl;
+      ["omrTabAll", "omrTabL1", "omrTabL2", "omrTabL3"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove("bg-indigo-600", "text-white", "shadow");
+          el.classList.add("text-slate-600");
+        }
+      });
+
+      if (lvl === "ALL") document.getElementById("omrTabAll").classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-1") document.getElementById("omrTabL1").classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-2") document.getElementById("omrTabL2").classList.add("bg-indigo-600", "text-white", "shadow");
+      if (lvl === "LEVEL-3") document.getElementById("omrTabL3").classList.add("bg-indigo-600", "text-white", "shadow");
+
+      renderAdminOmrApplicantList();
+    }
+
+    function renderAdminOmrApplicantList() {
+      const q = (document.getElementById("adminOmrSearchInput").value || "").trim().toLowerCase();
+      const container = document.getElementById("adminOmrApplicantList");
+      container.innerHTML = "";
+
+      const filtered = adminOmrList.filter(a => {
+        const matchLvl = (adminOmrFilter === "ALL") || (a.level || "").indexOf(adminOmrFilter) !== -1;
+        if (!matchLvl) return false;
+        if (!q) return true;
+        const text = (a.appNo + " " + a.name + " " + a.village + " " + (a.studentClass || "")).toLowerCase();
+        return text.indexOf(q) !== -1;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">कोई आवेदक नहीं मिला।</div>';
+        return;
+      }
+
+      filtered.forEach(a => {
+        const isSel = adminSelectedApplicant && String(adminSelectedApplicant.appNo) === String(a.appNo);
+        const card = document.createElement("div");
+        card.className = "p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 " +
+          (isSel ? "bg-amber-50 border-amber-500 shadow-sm" : "bg-slate-50 border-slate-200 hover:bg-slate-100");
+        card.onclick = () => selectAdminOmrApplicant(a);
+
+        let lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-600 text-white'>L-1</span>";
+        if ((a.level || "").indexOf("LEVEL-2") !== -1) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-600 text-white'>L-2</span>";
+        else if ((a.level || "").indexOf("LEVEL-3") !== -1) lvlTag = "<span class='px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white'>L-3</span>";
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 truncate">
+            <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0">${a.appNo}</span>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                ${lvlTag}
+                <span class="text-xs font-bold text-slate-900 truncate uppercase">${a.name}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">${a.studentClass || a.class || ""} | ${a.village || ""}</p>
+            </div>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); printSpecificApplicantOMR('${a.appNo}')" title="प्रिंट निकालें" class="p-1 rounded-lg bg-white border border-slate-200 text-amber-700 hover:bg-amber-50 shrink-0">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function selectAdminOmrApplicant(a) {
+      adminSelectedApplicant = a;
+      renderAdminOmrApplicantList();
+
+      document.getElementById("adminOmrPreviewLabel").innerText = "रोल नं: " + a.appNo + " | " + (a.name || "").toUpperCase() + " (" + (a.level || "") + ")";
+      drawPortalOMR(a, document.getElementById("adminOmrCanvas"));
+    }
+
+    function printSelectedAdminOMR() {
+      if (!adminSelectedApplicant) {
+        alert("कृपया पहले किसी आवेदक को चुनें!");
+        return;
+      }
+      printSpecificApplicantOMR(adminSelectedApplicant);
+    }
+
+    function downloadSelectedAdminOMRPNG() {
+      if (!adminSelectedApplicant) return;
+      const canvas = document.getElementById("adminOmrCanvas");
+      const link = document.createElement("a");
+      link.download = adminSelectedApplicant.appNo + "_" + (adminSelectedApplicant.name || 'STUDENT').replace(/\s+/g, '_') + "_OMR.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // Auto-preload OMR template on startup
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPortalOmrTemplate();
+    });
+  </script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +434,41 @@
     @keyframes scan {
       0% { top: 5%; }
       100% { top: 95%; }
+    }
+  
+    /* OMR Print Mode */
+    body.omr-print-active * { visibility: hidden !important; }
+    body.omr-print-active #omrPrintContainer,
+    body.omr-print-active #omrPrintContainer * { visibility: visible !important; }
+    body.omr-print-active #omrPrintContainer {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+    }
+    body.omr-print-active .omr-print-page {
+      page-break-after: always;
+      break-after: page;
+      width: 210mm;
+      height: 297mm;
+      max-width: 210mm;
+      max-height: 297mm;
+      margin: 0 auto;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    body.omr-print-active .omr-print-page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
   </style>
 </head>
@@ -672,6 +1091,11 @@
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>📥 PDF रसीद डाउनलोड करें (Download PDF)</span>
         </button>
+        <button type="button" onclick="printSlipOMR()"
+          class="py-3 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 min-h-[44px]">
+          <i data-lucide="file-check-2" class="w-4 h-4"></i>
+          <span>🎯 OMR शीट प्रिंट / डाउनलोड</span>
+        </button>
         <button type="button" onclick="window.print()"
           class="py-3 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 min-h-[44px]">
           <i data-lucide="printer" class="w-4 h-4"></i>
@@ -966,6 +1390,55 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>3-Sheet Excel फाइल डाउनलोड करें</span>
           </button>
+        </div>
+
+        <!-- 3. OMR SHEET GENERATION & ONE-CLICK BATCH PRINTING (ZIPGRADE 100-Q SCANNER COMPATIBLE) -->
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 flex flex-col justify-between space-y-3 col-span-1 sm:col-span-2 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs font-black text-amber-950">
+                <div class="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold shadow-sm">
+                  🎯
+                </div>
+                <span class="text-sm">🎯 OMR शीट जनरेशन एवं 1-क्लिक बैच प्रिंटिंग (ZipGrade 100-Q Scanner Aligned)</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-black uppercase">
+                A4 One-Click Print
+              </span>
+            </div>
+            <p class="text-[11px] text-amber-800 mt-1.5 leading-relaxed">
+              सभी आवेदकों का रोल नंबर (Student ZipGrade ID) और गोल बबल्स 100% शुद्ध काले भरकर, नाम, कक्षा व क्विज सहित पूरी OMR शीट A4 पेज पर स्वतः तैयार होती है।
+            </p>
+          </div>
+
+          <!-- Controls: Level Selector & One-Click Print -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div class="flex flex-col gap-1">
+              <label class="text-[10px] font-bold text-amber-900">परीक्षा स्तर चुनें (Select Level):</label>
+              <select id="adminOmrLevelFilter" class="w-full px-3 py-2 rounded-xl border border-amber-300 text-xs font-bold bg-white text-slate-800 outline-none">
+                <option value="ALL">सभी स्तर (All Levels - 1, 2, 3)</option>
+                <option value="LEVEL-1">Level-1 (12th Above - Roll 1001+)</option>
+                <option value="LEVEL-2">Level-2 (Class 9-12 - Roll 2001+)</option>
+                <option value="LEVEL-3">Level-3 (Class 5-8 - Roll 3001+)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col justify-end">
+              <button type="button" onclick="batchPrintAllOMRSheets()" id="btnAdminBatchPrintOMR"
+                class="w-full py-2.5 px-3 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-black text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span id="btnAdminBatchPrintText">🖨️ सभी OMR 1-क्लिक प्रिंट करें (A4)</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col justify-end">
+              <button type="button" onclick="openAdminOMRModal()"
+                class="w-full py-2.5 px-3 bg-white hover:bg-amber-100/70 border border-amber-400 active:scale-95 text-amber-950 font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 min-h-[38px]">
+                <i data-lucide="eye" class="w-4 h-4 text-amber-700"></i>
+                <span>🔍 OMR प्रिव्यू एवं व्यक्तिगत प्रिंट</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- COMPLETE PDF APPLICANTS REPORT -->
@@ -3082,5 +3555,69 @@ ${url}
     }
 
   </script>
+
+  <!-- Hidden Container for OMR Printing (A4 Multi-page / Single) -->
+  <div id="omrPrintContainer" class="hidden"></div>
+
+  <!-- ADMIN OMR PREVIEW & SINGLE / BATCH PRINT MODAL -->
+  <div id="adminOmrModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5 no-print">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[94vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">🎯</div>
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900 uppercase">
+              GK EXAMINATION 2026-27 - OMR शीट प्रबंधन एवं प्रिव्यू
+            </h3>
+            <p class="text-[11px] text-slate-500">ZipGrade 100-Question OMR शीट - लाइव बबल्स एवं रोल नंबर</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminOMRModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Search & Level Tabs -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl overflow-x-auto w-full sm:w-auto">
+          <button type="button" onclick="setAdminModalOmrFilter('ALL')" id="omrTabAll" class="px-3 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white shadow">सभी (All)</button>
+          <button type="button" onclick="setAdminModalOmrFilter('LEVEL-1')" id="omrTabL1" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600">Level-1</button>
+          <button type="button" onclick="setAdminModalOmrFilter('LEVEL-2')" id="omrTabL2" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600">Level-2</button>
+          <button type="button" onclick="setAdminModalOmrFilter('LEVEL-3')" id="omrTabL3" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600">Level-3</button>
+        </div>
+
+        <input type="text" id="adminOmrSearchInput" oninput="renderAdminOmrApplicantList()" placeholder="रोल नं. या नाम से खोजें..."
+          class="w-full sm:w-64 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none">
+      </div>
+
+      <!-- Body: Split Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1 overflow-hidden min-h-[420px]">
+        <!-- List (5 cols) -->
+        <div class="md:col-span-5 border border-slate-200 rounded-2xl p-2.5 flex flex-col overflow-y-auto max-h-[500px] space-y-1.5" id="adminOmrApplicantList">
+          <div class="p-6 text-center text-xs text-slate-400">आवेदक लोड हो रहे हैं...</div>
+        </div>
+
+        <!-- Live Canvas Preview (7 cols) -->
+        <div class="md:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col justify-between items-center overflow-auto max-h-[500px]">
+          <div class="w-full flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+            <span id="adminOmrPreviewLabel" class="text-xs font-black text-slate-800">रोल नं: --</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="printSelectedAdminOMR()" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-1">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span>प्रिंट करें</span>
+              </button>
+              <button type="button" onclick="downloadSelectedAdminOMRPNG()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-lg transition flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> <span>PNG</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 w-full flex items-center justify-center overflow-auto p-1">
+            <canvas id="adminOmrCanvas" class="max-w-full max-h-[400px] h-auto object-contain bg-white shadow rounded border border-slate-300"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
