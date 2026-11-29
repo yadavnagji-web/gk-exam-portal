@@ -38,6 +38,22 @@
       #pdfCard { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
+
+    /* All Applicants PDF & Landscape Print Mode */
+    body.report-print-active * { visibility: hidden !important; }
+    body.report-print-active #fullReportPrintContainer,
+    body.report-print-active #fullReportPrintContainer * { visibility: visible !important; }
+    body.report-print-active #fullReportPrintContainer {
+      display: block !important;
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 6mm !important;
+      background: #ffffff !important;
+      box-sizing: border-box !important;
+    }
     .scan-line {
       position: absolute;
       left: 0;
@@ -1068,10 +1084,16 @@
               सभी आवेदकों का क्रमवार, लेवलवार व गांववार पूरा ब्यौरा आधिकारिक PDF में डाउनलोड या प्रिंट करें।
             </p>
           </div>
-          <button type="button" onclick="downloadAllApplicationsPDF()" class="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>सम्पूर्ण सूची PDF डाउनलोड करें</span>
-          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button id="btnDownloadAllPdf" type="button" onclick="downloadAllApplicationsPDF()" class="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span id="btnDownloadAllPdfText">सम्पूर्ण सूची PDF डाउनलोड</span>
+            </button>
+            <button id="btnPrintAllPdf" type="button" onclick="printAllApplicationsReport()" class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>A4 Landscape प्रिंट / प्रीव्यू</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -1238,31 +1260,8 @@
   </div>
 
 
-  <!-- Hidden Container for All Applicants PDF Print -->
-  <div id="fullReportPrintContainer" class="hidden font-sans p-6 text-slate-900">
-    <div class="text-center border-b-2 border-slate-800 pb-3 mb-4">
-      <h2 class="text-xl font-black uppercase">GK EXAMINATION <span class="dynExamYear">2026-27</span></h2>
-      <h3 class="text-sm font-bold text-blue-900">वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता - सम्पूर्ण आवेदक सूची</h3>
-      <p class="text-xs text-slate-500 mt-1">दिनांक: <span id="reportPrintDate"></span></p>
-    </div>
-    <table class="w-full text-[10px] border-collapse border border-slate-300">
-      <thead>
-        <tr class="bg-slate-200 text-slate-800 font-bold text-left">
-          <th class="border border-slate-300 p-1.5">क्र.</th>
-          <th class="border border-slate-300 p-1.5">आवेदन नं.</th>
-          <th class="border border-slate-300 p-1.5">स्तर</th>
-          <th class="border border-slate-300 p-1.5">विद्यार्थी का नाम</th>
-          <th class="border border-slate-300 p-1.5">पिता/पति का नाम</th>
-          <th class="border border-slate-300 p-1.5">कक्षा</th>
-          <th class="border border-slate-300 p-1.5">व्हाट्सएप</th>
-          <th class="border border-slate-300 p-1.5">गांव</th>
-          <th class="border border-slate-300 p-1.5">शुल्क</th>
-          <th class="border border-slate-300 p-1.5">UTR नं.</th>
-        </tr>
-      </thead>
-      <tbody id="reportTableBody"></tbody>
-    </table>
-  </div>
+  <!-- Hidden Container for All Applicants PDF Print & Landscape Export -->
+  <div id="fullReportPrintContainer" class="hidden font-sans text-slate-900 bg-white" style="width: 1120px; max-width: 100%; box-sizing: border-box;"></div>
 
 
   <!-- JAVASCRIPT LOGIC -->
@@ -3208,48 +3207,204 @@ ${url}
       XLSX.writeFile(wb, `GK_Exam_${cfg.examYear || "2026-27"}_All_Applications_Complete.xlsx`);
     }
 
-    async function downloadAllApplicationsPDF() {
-      const allApps = await fetchLiveGoogleSheetApplications(false);
-      if (!allApps || allApps.length === 0) {
-        alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
-        return;
-      }
+    // Helper to generate professional, high-fidelity A4 landscape report HTML
+    function generateFullReportHtml(allApps, examYear) {
+      const reportDate = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      let countL1 = 0, countL2 = 0, countL3 = 0;
+      let feeL1 = 0, feeL2 = 0, feeL3 = 0;
 
-      document.getElementById("reportPrintDate").innerText = new Date().toLocaleString('en-IN');
-      const tbody = document.getElementById("reportTableBody");
-      tbody.innerHTML = "";
+      allApps.forEach(a => {
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        if (lvl.includes("LEVEL-1") || lvl.includes("LEVEL 1") || (num >= 1000 && num < 2000)) {
+          countL1++;
+          feeL1 += (a.feeAmount !== undefined ? a.feeAmount : 20);
+        } else if (lvl.includes("LEVEL-2") || lvl.includes("LEVEL 2") || (num >= 2000 && num < 3000)) {
+          countL2++;
+          feeL2 += (a.feeAmount !== undefined ? a.feeAmount : 20);
+        } else {
+          countL3++;
+          feeL3 += (a.feeAmount !== undefined ? a.feeAmount : 10);
+        }
+      });
+      const totalFee = feeL1 + feeL2 + feeL3;
 
+      let rowsHtml = "";
       allApps.forEach((a, idx) => {
-        tbody.innerHTML += `
-          <tr class="border-b border-slate-200 uppercase">
-            <td class="p-1 border border-slate-300 font-mono">${idx + 1}</td>
-            <td class="p-1 border border-slate-300 font-mono font-bold">${a.appNo}</td>
-            <td class="p-1 border border-slate-300 font-bold">${a.level}</td>
-            <td class="p-1 border border-slate-300 font-bold">${a.name}</td>
-            <td class="p-1 border border-slate-300">${a.father}</td>
-            <td class="p-1 border border-slate-300">${a.studentClass}</td>
-            <td class="p-1 border border-slate-300 font-mono">${a.whatsapp}</td>
-            <td class="p-1 border border-slate-300 font-bold">${a.village}</td>
-            <td class="p-1 border border-slate-300 font-black text-emerald-800">${a.feeStatus}</td>
-            <td class="p-1 border border-slate-300 font-mono text-[9px]">${a.utr}</td>
+        const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        rowsHtml += `
+          <tr style="background-color: ${bg}; border-bottom: 1px solid #cbd5e1; text-transform: uppercase; page-break-inside: avoid; break-inside: avoid;">
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; text-align: center; font-family: monospace; font-size: 10px; font-weight: bold; color: #0f172a;">${idx + 1}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; text-align: center; font-family: monospace; font-size: 11px; font-weight: 900; color: #1e3a8a;">${a.appNo || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 6px; font-size: 10px; font-weight: bold; color: #0f172a;">${a.level || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 6px; font-size: 11px; font-weight: 800; color: #0f172a;">${a.name || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 6px; font-size: 10px; color: #334155;">${a.father || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; font-size: 10px; text-align: center; color: #334155;">${a.studentClass || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; font-size: 10px; text-align: center; font-family: monospace; color: #0f172a;">${a.whatsapp || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 6px; font-size: 10px; font-weight: bold; color: #047857;">${a.village || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; font-size: 10px; text-align: center; font-weight: 900; color: #065f46;">${a.feeStatus || 'PAID'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; font-size: 9px; font-family: monospace; text-align: center; color: #475569;">${a.utr || '-'}</td>
+            <td style="border: 1px solid #94a3b8; padding: 6px 4px; font-size: 9px; text-align: center; color: #475569;">${a.dateStr || a.timestamp || '-'}</td>
           </tr>`;
       });
 
-      const reportEl = document.getElementById("fullReportPrintContainer");
-      reportEl.classList.remove("hidden");
+      return `
+        <div style="width: 100%; max-width: 1120px; padding: 18px; background: #ffffff; color: #0f172a; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box;">
+          
+          <!-- Header -->
+          <div style="border-bottom: 3px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h1 style="margin: 0; font-size: 20px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+                  GK EXAMINATION ${examYear}
+                </h1>
+                <h2 style="margin: 2px 0 0 0; font-size: 13px; font-weight: 800; color: #1e3a8a;">
+                  वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता - सम्पूर्ण पंजीकृत आवेदक सूची
+                </h2>
+                <p style="margin: 2px 0 0 0; font-size: 10px; color: #64748b;">
+                  आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन | आधिकारिक पोर्टल: gk-exam-portal.vercel.app
+                </p>
+              </div>
+              <div style="text-align: right; font-size: 11px;">
+                <div style="display: inline-block; padding: 4px 10px; background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 8px; font-weight: bold;">
+                  कुल आवेदक: ${allApps.length}
+                </div>
+                <div style="margin-top: 4px; font-size: 10px; color: #64748b;">
+                  रिपोर्ट दिनांक: <strong>${reportDate}</strong>
+                </div>
+              </div>
+            </div>
 
-      const cfg = getSettings();
-      const opt = {
-        margin: [5, 5, 5, 5],
-        filename: `GK_Exam_${cfg.examYear || "2026-27"}_All_Applicants_Report.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      };
+            <!-- Summary Badges -->
+            <div style="display: flex; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 10.5px;">
+              <span style="padding: 2px 8px; background: #f1f5f9; border-radius: 6px; border: 1px solid #cbd5e1;"><strong>Level-1 (12th+):</strong> ${countL1} आवेदक (₹${feeL1})</span>
+              <span style="padding: 2px 8px; background: #eff6ff; border-radius: 6px; border: 1px solid #bfdbfe; color: #1e40af;"><strong>Level-2 (Class 9-12):</strong> ${countL2} आवेदक (₹${feeL2})</span>
+              <span style="padding: 2px 8px; background: #fefce8; border-radius: 6px; border: 1px solid #fde047; color: #854d0e;"><strong>Level-3 (Class 5-8):</strong> ${countL3} आवेदक (₹${feeL3})</span>
+              <span style="padding: 2px 8px; background: #ecfdf5; border-radius: 6px; border: 1px solid #a7f3d0; color: #065f46; margin-left: auto;"><strong>कुल शुल्क संग्रहण:</strong> ₹${totalFee.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
 
-      html2pdf().set(opt).from(reportEl).save().then(() => {
+          <!-- Table -->
+          <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #1e293b; background: #ffffff;">
+            <thead>
+              <tr style="background-color: #1e293b; color: #ffffff;">
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 35px; text-align: center; font-size: 10.5px;">क्र.</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 80px; text-align: center; font-size: 10.5px;">आवेदन नं.</th>
+                <th style="border: 1px solid #475569; padding: 6px 6px; width: 140px; text-align: left; font-size: 10.5px;">परीक्षा स्तर</th>
+                <th style="border: 1px solid #475569; padding: 6px 6px; width: 155px; text-align: left; font-size: 10.5px;">विद्यार्थी का नाम</th>
+                <th style="border: 1px solid #475569; padding: 6px 6px; width: 150px; text-align: left; font-size: 10.5px;">पिता/पति का नाम</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 75px; text-align: center; font-size: 10.5px;">कक्षा</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 95px; text-align: center; font-size: 10.5px;">व्हाट्सएप</th>
+                <th style="border: 1px solid #475569; padding: 6px 6px; width: 105px; text-align: left; font-size: 10.5px;">गांव</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 85px; text-align: center; font-size: 10.5px;">शुल्क</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 110px; text-align: center; font-size: 10px;">UTR नंबर</th>
+                <th style="border: 1px solid #475569; padding: 6px 4px; width: 90px; text-align: center; font-size: 10px;">पंजीकरण दिनांक</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+            <tfoot>
+              <tr style="background-color: #f1f5f9; font-weight: bold; border-top: 2px solid #1e293b;">
+                <td colspan="7" style="border: 1px solid #94a3b8; padding: 8px 10px; text-align: right; font-size: 11px; color: #0f172a;">
+                  कुल पंजीकृत आवेदन संख्या:
+                </td>
+                <td colspan="4" style="border: 1px solid #94a3b8; padding: 8px 10px; font-size: 11px; font-weight: 900; color: #1e3a8a;">
+                  ${allApps.length} आवेदन (सत्यापित सूची)
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Footer -->
+          <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 6px;">
+            <span>यह सूची सीधे Google Sheets डेटाबेस से लाइव जनरेट की गई है।</span>
+            <span>गोपनीय एवं अधिकृत रिकॉर्ड</span>
+          </div>
+        </div>`;
+    }
+
+    async function downloadAllApplicationsPDF() {
+      const btn = document.getElementById("btnDownloadAllPdf");
+      const btnText = document.getElementById("btnDownloadAllPdfText");
+      const oldHtml = btnText ? btnText.innerText : "";
+
+      if (btn) btn.disabled = true;
+      if (btnText) btnText.innerText = "⏳ PDF तैयार हो रही है...";
+
+      try {
+        const allApps = (window.liveGoogleSheetApplications && window.liveGoogleSheetApplications.length > 0)
+          ? window.liveGoogleSheetApplications
+          : await fetchLiveGoogleSheetApplications(false);
+
+        if (!allApps || allApps.length === 0) {
+          alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+          return;
+        }
+
+        const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
+        const examYear = cfg.examYear || "2026-27";
+
+        const reportEl = document.getElementById("fullReportPrintContainer");
+        reportEl.innerHTML = generateFullReportHtml(allApps, examYear);
+        reportEl.classList.remove("hidden");
+
+        const opt = {
+          margin: [5, 5, 5, 5],
+          filename: `GK_Exam_${examYear}_All_Applicants_Report.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        const worker = html2pdf().set(opt).from(reportEl);
+        await worker.toContainer();
+        await worker.toCanvas();
+        await worker.toImg();
+        await worker.toPdf();
+        await worker.save();
+
         reportEl.classList.add("hidden");
-      });
+      } catch (err) {
+        console.error("PDF download error:", err);
+        alert("PDF तैयार करने में त्रुटि: " + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.innerText = oldHtml || "सम्पूर्ण सूची PDF डाउनलोड";
+      }
+    }
+
+    async function printAllApplicationsReport() {
+      try {
+        const allApps = (window.liveGoogleSheetApplications && window.liveGoogleSheetApplications.length > 0)
+          ? window.liveGoogleSheetApplications
+          : await fetchLiveGoogleSheetApplications(false);
+
+        if (!allApps || allApps.length === 0) {
+          alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+          return;
+        }
+
+        const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
+        const examYear = cfg.examYear || "2026-27";
+
+        const reportEl = document.getElementById("fullReportPrintContainer");
+        reportEl.innerHTML = generateFullReportHtml(allApps, examYear);
+        reportEl.classList.remove("hidden");
+        document.body.classList.add("report-print-active");
+
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove("report-print-active");
+            reportEl.classList.add("hidden");
+          }, 1500);
+        }, 500);
+      } catch (err) {
+        console.error("Print report error:", err);
+        alert("प्रिंट तैयार करने में त्रुटि: " + err.message);
+      }
     }
 
   
@@ -3664,6 +3819,7 @@ ${url}
     window.printSlipOMR = printSlipOMR;
     window.exportToMultiSheetExcel = exportToMultiSheetExcel;
     window.downloadAllApplicationsPDF = downloadAllApplicationsPDF;
+    window.printAllApplicationsReport = printAllApplicationsReport;
     window.syncAndRefreshAdminDashboard = syncAndRefreshAdminDashboard;
 
   </script>
