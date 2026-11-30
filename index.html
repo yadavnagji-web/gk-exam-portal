@@ -3487,30 +3487,13 @@ ${url}
         else quiz = "GK EXAM 2026-27";
       }
 
-      // Pad Roll No to 9 Digits (ZipGrade Scanner Format)
-      const digits9 = appNo.padStart(9, "0").slice(-9);
-
-      // 1. Fill ZipGrade ID (Roll No) Digits in Box & Blacken Bubbles
-      for (let i = 0; i < 9; i++) {
-        const ch = digits9[i];
-        const cx = OMR_COLS_X[i];
-
-        // Draw digit in box
+      // 1. Write Roll No (Application Number / आवेदन क्रमांक) where space is available above Quiz box
+      if (appNo) {
         ctx.fillStyle = "#000000";
-        ctx.font = "bold 46px Arial, sans-serif";
-        ctx.textAlign = "center";
+        ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(ch, cx, 392);
-
-        // Fill bubble circle
-        const d = parseInt(ch, 10);
-        if (!isNaN(d) && d >= 0 && d <= 9) {
-          const cy = OMR_DIGITS_Y[d];
-          ctx.beginPath();
-          ctx.arc(cx, cy, OMR_BUBBLE_RADIUS, 0, Math.PI * 2);
-          ctx.fillStyle = "#0f0f0f";
-          ctx.fill();
-        }
+        ctx.font = "bold 42px Arial, sans-serif";
+        ctx.fillText("Roll No: " + appNo, 2100, 158);
       }
 
       // 2. Write Name (Header Box 1)
@@ -3821,6 +3804,9 @@ ${url}
     window.downloadAllApplicationsPDF = downloadAllApplicationsPDF;
     window.printAllApplicationsReport = printAllApplicationsReport;
     window.syncAndRefreshAdminDashboard = syncAndRefreshAdminDashboard;
+    window.drawPortalOMR = drawPortalOMR;
+    window.loadPortalOmrTemplate = loadPortalOmrTemplate;
+    window.loadPortalOMRTemplate = loadPortalOmrTemplate;
 
   </script>
 
@@ -3838,7 +3824,7 @@ ${url}
             <h3 class="text-sm sm:text-base font-black text-slate-900 uppercase">
               GK EXAMINATION 2026-27 - OMR शीट प्रबंधन एवं प्रिव्यू
             </h3>
-            <p class="text-[11px] text-slate-500">ZipGrade 100-Question OMR शीट - लाइव बबल्स एवं रोल नंबर</p>
+            <p class="text-[11px] text-slate-500">ZipGrade 100-Question OMR शीट - आवेदक विवरण एवं रोल नंबर</p>
           </div>
         </div>
         <button type="button" onclick="closeAdminOMRModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
