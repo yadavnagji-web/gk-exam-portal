@@ -505,22 +505,30 @@
       <div id="examFormContainer" class="hidden space-y-5 sm:space-y-6">
         
         <!-- ADMIN BYPASS ACTIVE NOTICE BANNER (SHOWS ONLY WHEN ADMIN BYPASS IS USED) -->
-        <div id="adminBypassActiveBanner" class="hidden p-3.5 bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-700 text-white rounded-2xl flex items-center justify-between gap-3 shadow-md border-2 border-emerald-300">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold text-amber-300 shrink-0">
-              <i data-lucide="zap" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <div class="text-xs font-black tracking-wide flex items-center gap-1.5">
-                <span>⚡ व्यवस्थापक छूट (ADMIN FEE BYPASS) सक्रिय</span>
-                <span class="px-2 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">OFFLINE / FREE</span>
+        <div id="adminBypassActiveBanner" class="hidden p-3.5 bg-gradient-to-r from-emerald-600 via-teal-700 to-emerald-700 text-white rounded-2xl space-y-2.5 shadow-md border-2 border-emerald-300">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold text-amber-300 shrink-0">
+                <i data-lucide="zap" class="w-5 h-5"></i>
               </div>
-              <div class="text-[11px] text-emerald-100 mt-0.5">यह आवेदन बिना फीस / बिना स्क्रीनशॉट के सीधा दर्ज किया जा रहा है।</div>
+              <div>
+                <div class="text-xs font-black tracking-wide flex items-center gap-1.5">
+                  <span>⚡ व्यवस्थापक छूट (ADMIN FEE BYPASS) सक्रिय</span>
+                  <span class="px-2 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">OFFLINE / FREE</span>
+                </div>
+                <div class="text-[11px] text-emerald-100 mt-0.5">यह आवेदन बिना फीस / बिना स्क्रीनशॉट के सीधा दर्ज किया जा रहा है।</div>
+              </div>
             </div>
+            <span class="px-2.5 py-1 rounded-full bg-white text-emerald-800 font-black text-[10px] uppercase shadow-sm shrink-0">
+              ADMIN EXEMPT
+            </span>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-white text-emerald-800 font-black text-[10px] uppercase shadow-sm shrink-0">
-            ADMIN EXEMPT
-          </span>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/20 text-[11px]">
+            <span class="font-bold text-emerald-100 mr-1">लेवल चुनें:</span>
+            <button type="button" onclick="switchBypassLevel('LEVEL-1 (12TH ABOVE)', 20)" class="px-2.5 py-1 rounded-lg bg-white text-emerald-900 font-bold hover:bg-amber-200 transition">LEVEL-1 (12th+)</button>
+            <button type="button" onclick="switchBypassLevel('LEVEL-2 (CLASS 9-12)', 20)" class="px-2.5 py-1 rounded-lg bg-white text-emerald-900 font-bold hover:bg-amber-200 transition">LEVEL-2 (9-12)</button>
+            <button type="button" onclick="switchBypassLevel('LEVEL-3 (CLASS 5-8)', 10)" class="px-2.5 py-1 rounded-lg bg-white text-emerald-900 font-bold hover:bg-amber-200 transition">LEVEL-3 (5-8)</button>
+          </div>
         </div>
         
         <!-- Verified Status Banner -->
@@ -2311,38 +2319,47 @@
     // =========================================================================
     var isAdminBypassActive = false; window.isAdminBypassActive = false;
 
+    function switchBypassLevel(lvl, fee) {
+      selectedLevel = lvl;
+      selectedFee = fee;
+      window.selectedLevel = lvl;
+      window.selectedFee = fee;
+      document.getElementById("formLevelBadge").innerText = selectedLevel;
+      document.getElementById("fieldLevel").value = selectedLevel;
+      document.getElementById("autoGenAppNo").innerText = peekNextAppNumber(selectedLevel);
+      updateClassDropdown(selectedLevel);
+      const dd = document.getElementById("levelSelectDropdown");
+      if (dd) {
+        for (let i = 0; i < dd.options.length; i++) {
+          if (dd.options[i].value && dd.options[i].value.toUpperCase().includes(selectedLevel.split(" ")[0])) {
+            dd.selectedIndex = i;
+            break;
+          }
+        }
+      }
+    }
+
     function startAdminBypassRegistration(lvl) {
       closeAdminModal();
 
-      // Hide Admin Dashboard and ensure Apply Tab is visible
-      const adminDash = document.getElementById("adminDashboard");
+      // Hide Admin Dashboard & Modal and ensure Apply Tab is visible
+      const adminModal = document.getElementById("adminModal");
+      const adminDashView = document.getElementById("adminDashboardView");
       const applyTab = document.getElementById("applyTab");
       const verifyTab = document.getElementById("verifyTab");
       const pdfWrapper = document.getElementById("pdfWrapper");
-      if (adminDash) adminDash.classList.add("hidden");
+      if (adminModal) adminModal.classList.add("hidden");
+      if (adminDashView) adminDashView.classList.add("hidden");
       if (verifyTab) verifyTab.classList.add("hidden");
       if (pdfWrapper) pdfWrapper.classList.add("hidden");
       if (applyTab) applyTab.classList.remove("hidden");
 
       if (lvl) {
         selectedLevel = lvl;
+        selectedFee = lvl.toUpperCase().includes("LEVEL-3") ? 10 : 20;
       } else {
-        selectedLevel = "";
-      }
-
-      if (!selectedLevel) {
-        const choice = prompt("कृपया परीक्षा स्तर चुनें:\n1. LEVEL-1 (12TH ABOVE) - ₹20\n2. LEVEL-2 (CLASS 9-12) - ₹20\n3. LEVEL-3 (CLASS 5-8) - ₹10\n\n1, 2 या 3 लिखें:", "1");
-        if (choice === null) return;
-        if (choice.trim() === "2") {
-          selectedLevel = "LEVEL-2 (CLASS 9-12)";
-          selectedFee = 20;
-        } else if (choice.trim() === "3") {
-          selectedLevel = "LEVEL-3 (CLASS 5-8)";
-          selectedFee = 10;
-        } else {
-          selectedLevel = "LEVEL-1 (12TH ABOVE)";
-          selectedFee = 20;
-        }
+        selectedLevel = "LEVEL-1 (12TH ABOVE)";
+        selectedFee = 20;
       }
 
       window.selectedLevel = selectedLevel;
@@ -2388,7 +2405,7 @@
       const bypassBanner = document.getElementById("adminBypassActiveBanner");
       if (bypassBanner) bypassBanner.classList.remove("hidden");
 
-      // Unlock Candidate Form directly
+      // Unlock Candidate Form directly (no blocking prompt/alert)
       updateClassDropdown(selectedLevel);
       document.getElementById("paymentLockSection").classList.add("hidden");
       document.getElementById("examFormContainer").classList.remove("hidden");
@@ -2397,14 +2414,7 @@
       setTimeout(() => {
         const nameField = document.getElementById("fieldName");
         if (nameField) nameField.focus();
-      }, 500);
-
-      alert(`⚡ व्यवस्थापक छूट (ADMIN FEE BYPASS) सक्रिय!
-
-रेफरेंस कोड: ${exemptRef}
-लेवल: ${selectedLevel}
-
-फॉर्म सीधा अनलॉक कर दिया गया है। बिना फीस व बिना UTR के विद्यार्थी का आवेदन दर्ज करें।`);
+      }, 300);
     }
 
     function copyAdminBypassLink() {
