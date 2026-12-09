@@ -18,6 +18,13 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Tesseract.js CDN for Automatic Client-Side Screenshot OCR -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- PDF.js CDN for Client-Side Receipt PDF Verification & Recovery -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+  </script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
@@ -713,6 +720,25 @@
 
         <div id="searchResultBox" class="hidden mt-5 pt-4 border-t border-slate-100 space-y-3"></div>
 
+        <!-- Receipt PDF Upload Verification & Auto-Recovery -->
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <div class="max-w-md mx-auto p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2.5 text-center">
+            <div class="flex items-center justify-center gap-2 text-indigo-900 font-bold text-xs sm:text-sm">
+              <i data-lucide="file-up" class="w-4 h-4 text-indigo-600"></i>
+              <span>पुरानी PDF रसीद से जांचें / Google Sheet में सिंक करें</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              यदि आपके पास पहले से डाउनलोड की हुई <strong>GK_Exam_...pdf</strong> रसीद है, तो उसे यहाँ अपलोड करें। सिस्टम Google Sheet में जांच करेगा — यदि डेटा छूट गया होगा, तो उसे स्वतः जोड़कर नई PDF रसीद दे देगा।
+            </p>
+            <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs shadow cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>PDF रसीद अपलोड करें (.pdf)</span>
+              <input type="file" id="receiptPdfRecoveryInput" accept=".pdf,application/pdf" onchange="handleReceiptPdfRecovery(event)" class="hidden">
+            </label>
+            <div id="pdfRecoveryStatusBox" class="hidden text-left pt-2"></div>
+          </div>
+        </div>
+
       </div>
 
     </div>
@@ -1327,8 +1353,9 @@
 
     // ON PAGE LOAD (FETCHES LIVE CLOUD CONFIG ACROSS ALL MOBILES/DEVICES)
     document.addEventListener("DOMContentLoaded", () => {
-      // STRICT REQUIREMENT: Delete local application memory immediately on startup
+      // STRICT REQUIREMENT: Delete local application & UTR memory immediately on startup
       localStorage.removeItem("gk_all_applications");
+      localStorage.removeItem("gk_used_utrs");
       lucide.createIcons();
       applySettings();
       checkDeadlineStatus();
@@ -2112,8 +2139,8 @@
       }
     }
 
-    // VERIFY UTR & UNLOCK FORM (STRICT CHECKS: LEVEL + MANDATORY RECEIPT + VALID UTR)
-    function verifyAndUnlockForm() {
+    // VERIFY UTR & UNLOCK FORM (PURELY AGAINST GOOGLE SHEET - ZERO LOCAL UTR BLOCKING)
+    async function verifyAndUnlockForm() {
       // 1. STRICT LEVEL CHECK: Must not be empty
       if (!selectedLevel || !selectedFee) {
         alert("⚠️ कृपया सबसे पहले ऊपर दिए गए ड्रॉपडाउन से अपना परीक्षा स्तर (Level 1, 2 या 3) चुनें!");
@@ -2145,13 +2172,40 @@
         return;
       }
 
-      // 4. ANTI-DUPLICATE UTR CHECK
-      const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
-      if (usedUtrs.includes(utrVal)) {
-        if (errEl) errEl.classList.remove("hidden");
-        document.getElementById("utrErrorText").innerText = "यह UTR नंबर पहले ही किसी अन्य आवेदन में उपयोग किया जा चुका है!";
-        alert("यह UTR नंबर पहले ही किसी अन्य आवेदन में उपयोग किया जा चुका है!");
-        return;
+      // 4. ANTI-DUPLICATE UTR CHECK PURELY FROM GOOGLE SHEET (NEVER localStorage)
+      localStorage.removeItem("gk_used_utrs");
+      const unlockBtn = document.querySelector('button[onclick="verifyAndUnlockForm()"]');
+      const oldBtnHtml = unlockBtn ? unlockBtn.innerHTML : "";
+      if (unlockBtn) {
+        unlockBtn.disabled = true;
+        unlockBtn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 animate-spin"></i><span>Google Sheet से UTR सत्यापित हो रहा है...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const liveApps = await fetchLiveGoogleSheetApplications(false);
+        const existingApp = liveApps.find(a =>
+          utrVal !== "ADMIN_BYPASS_NO_UTR" &&
+          !utrVal.startsWith("ADMIN-FREE") &&
+          a.utr &&
+          a.utr.trim().toUpperCase() === utrVal
+        );
+
+        if (existingApp) {
+          const msg = `यह UTR नंबर (${utrVal}) पहले से ही Google Sheet में पंजीकृत है (आवेदन क्र. ${existingApp.appNo}, नाम: ${existingApp.name})। 'आवेदन जांचें' में जाकर अपनी रसीद डाउनलोड करें।`;
+          if (errEl) errEl.classList.remove("hidden");
+          document.getElementById("utrErrorText").innerText = msg;
+          alert("⚠️ " + msg);
+          return;
+        }
+      } catch (err) {
+        console.warn("Live UTR check note:", err);
+      } finally {
+        if (unlockBtn) {
+          unlockBtn.disabled = false;
+          unlockBtn.innerHTML = oldBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
       }
 
       if (errEl) errEl.classList.add("hidden");
@@ -2464,12 +2518,8 @@ ${url}
         return;
       }
 
-      // Mark UTR as used locally only after successful webhook send
-      const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
-      if (!usedUtrs.includes(utr)) {
-        usedUtrs.push(utr);
-        localStorage.setItem("gk_used_utrs", JSON.stringify(usedUtrs));
-      }
+      // Never rely on localStorage for UTRs; Google Sheet is the single source of truth
+      localStorage.removeItem("gk_used_utrs");
 
       // Verify in Google Sheet & sync assigned appNo if server assigned a different sequential number
       try {
@@ -2599,6 +2649,259 @@ ${url}
       html += `</div>`;
       resBox.innerHTML = html;
       lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RECEIPT PDF VERIFICATION & AUTO-RECOVERY TO GOOGLE SHEET
+    // =========================================================================
+    function parseReceiptTextToAppData(rawText, fileName) {
+      const text = (rawText || "").replace(/\r/g, "\n");
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+
+      const getAfterLabel = (regexList) => {
+        for (const rx of regexList) {
+          const m = text.match(rx);
+          if (m && m[1]) {
+            const val = m[1].trim().replace(/\s+/g, " ");
+            if (val && val !== "--") return val;
+          }
+        }
+        return "";
+      };
+
+      // App No from text or filename (GK_Exam_3023_...)
+      let appNo = getAfterLabel([
+        /APPLICATION\s*NUMBER[\s\n:]*([0-9]{4})/i
+      ]);
+      if (!appNo && fileName) {
+        const fm = fileName.match(/GK_Exam_(\d{4})/i);
+        if (fm) appNo = fm[1];
+      }
+
+      // Level
+      let level = getAfterLabel([
+        /(LEVEL-[123]\s*\([^)]+\))/i,
+        /(LEVEL\s*[-:]?\s*[123][^\n]*)/i
+      ]).toUpperCase();
+
+      // Fields
+      let name = getAfterLabel([/1\.\s*CANDIDATE\s*NAME\s*:?\s*([A-Z.\s]+?)(?=\n|2\.)/i]).toUpperCase();
+      let father = getAfterLabel([/2\.\s*FATHER\s*\/?\s*HUSBAND\s*:?\s*([A-Z.\s]+?)(?=\n|3\.)/i]).toUpperCase();
+      let mother = getAfterLabel([/3\.\s*MOTHER'?S?\s*NAME\s*:?\s*([A-Z.\s]+?)(?=\n|4\.)/i]).toUpperCase();
+      let dob = getAfterLabel([/4\.\s*DATE\s*OF\s*BIRTH\s*:?\s*([0-9\-\/]+)/i]);
+      let studentClass = getAfterLabel([/5\.\s*CLASS\s*\/?\s*QUALIFICATION\s*:?\s*([^\n]+?)(?=\n|6\.)/i]).toUpperCase();
+      let whatsapp = getAfterLabel([/6\.\s*WHATSAPP\s*NUMBER\s*:?\s*([0-9\s+]{10,14})/i]).replace(/\D/g, "").slice(-10);
+      let tehsil = getAfterLabel([/7\.\s*TEHSIL\s*:?\s*([^\n]+?)(?=\n|8\.)/i]).toUpperCase();
+      let village = getAfterLabel([/8\.\s*VILLAGE\s*:?\s*([^\n]+?)(?=\n|9\.)/i]).toUpperCase();
+      let dateStr = getAfterLabel([/9\.\s*REGISTRATION\s*DATE\s*:?\s*([0-9\-\/]+)/i]);
+      let utr = getAfterLabel([/UTR\s*:?\s*([A-Z0-9]{10,25})/i]).toUpperCase();
+
+      // Fallback UTR scan
+      if (!utr) {
+        const m12 = text.match(/\b(\d{12})\b/);
+        if (m12) utr = m12[1];
+      }
+
+      // Deduce level if incomplete
+      const num = parseInt(appNo) || 0;
+      if (!level || !level.includes("LEVEL")) {
+        if (num >= 3000 && num < 4000) level = "LEVEL-3 (CLASS 5-8)";
+        else if (num >= 2000 && num < 3000) level = "LEVEL-2 (CLASS 9-12)";
+        else level = "LEVEL-1 (12TH ABOVE)";
+      } else if (level.includes("LEVEL-3") || level.includes("LEVEL 3")) {
+        level = "LEVEL-3 (CLASS 5-8)";
+      } else if (level.includes("LEVEL-2") || level.includes("LEVEL 2")) {
+        level = "LEVEL-2 (CLASS 9-12)";
+      } else {
+        level = "LEVEL-1 (12TH ABOVE)";
+      }
+
+      const isL3 = level.includes("LEVEL-3");
+      const feeAmount = isL3 ? 10 : 20;
+      const feeStatus = `PAID (₹${feeAmount})`;
+
+      return {
+        appNo: appNo || "",
+        utr: utr || "",
+        level,
+        examYear: (getSettings().examYear || "2026-27"),
+        feeAmount,
+        feeStatus,
+        name,
+        father,
+        mother,
+        dob,
+        studentClass,
+        whatsapp,
+        tehsil,
+        village,
+        dateStr: dateStr || new Date().toLocaleDateString('en-IN'),
+        timestamp: new Date().toLocaleString('en-IN')
+      };
+    }
+
+    async function handleReceiptPdfRecovery(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statusBox = document.getElementById("pdfRecoveryStatusBox");
+      statusBox.classList.remove("hidden");
+      statusBox.innerHTML = `
+        <div class="p-3 rounded-xl bg-white border border-indigo-200 text-indigo-900 text-xs flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-indigo-600 shrink-0"></i>
+          <span>PDF रसीद स्कैन हो रही है और Google Sheet से डेटा मिलाया जा रहा है...</span>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        if (!window.pdfjsLib) {
+          throw new Error("PDF रीडर लोड नहीं हो पाया, कृपया पेज रीफ्रेश करें।");
+        }
+
+        const arrayBuf = await file.arrayBuffer();
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+        const page = await pdfDoc.getPage(1);
+
+        // 1. Try native text extraction first
+        let extractedText = "";
+        try {
+          const tc = await page.getTextContent();
+          extractedText = tc.items.map(it => it.str).join(" ");
+        } catch (e) {}
+
+        // 2. Render to canvas and run OCR (html2pdf receipts are image-based)
+        if (!extractedText || extractedText.trim().length < 60) {
+          const viewport = page.getViewport({ scale: 2.2 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const ocrRes = await Tesseract.recognize(canvas, 'eng');
+          if (ocrRes && ocrRes.data && ocrRes.data.text) {
+            extractedText = ocrRes.data.text;
+          }
+        }
+
+        const parsed = parseReceiptTextToAppData(extractedText, file.name);
+        if (!parsed.name || !parsed.utr || !parsed.whatsapp) {
+          statusBox.innerHTML = `
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+              ❌ इस PDF से पूरा डेटा स्पष्ट रूप से पढ़ा नहीं जा सका। कृपया सुनिश्चित करें कि यह पोर्टल से डाउनलोड की गई आधिकारिक रसीद है, या ऊपर अपना 10 अंकों का नंबर / UTR जांचें।
+            </div>`;
+          return;
+        }
+
+        // Check live Google Sheet
+        const liveApps = await fetchLiveGoogleSheetApplications(false);
+        const normWa = (w) => String(w || "").replace(/\D/g, "").slice(-10);
+
+        const existingApp = liveApps.find(a =>
+          (parsed.utr && a.utr && a.utr.trim().toUpperCase() === parsed.utr) ||
+          ((a.name || "").trim().toUpperCase() === parsed.name &&
+           normWa(a.whatsapp) === parsed.whatsapp &&
+           (a.level || "").toUpperCase().includes(parsed.level.split(" ")[0]))
+        );
+
+        if (existingApp) {
+          window._recoveredExistingApp = existingApp;
+          statusBox.innerHTML = `
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs space-y-2">
+              <div class="font-bold">✅ यह आवेदन पहले से ही Google Sheet में सुरक्षित है!</div>
+              <div class="text-[11px] text-emerald-800">
+                आवेदन क्रमांक: <strong>${existingApp.appNo}</strong> | नाम: <strong>${existingApp.name}</strong> | स्तर: <strong>${existingApp.level}</strong>
+              </div>
+              <button type="button" onclick="viewExistingSlip(window._recoveredExistingApp)" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+                📄 आधिकारिक PDF रसीद देखें / डाउनलोड करें
+              </button>
+            </div>`;
+          return;
+        }
+
+        // Not in Google Sheet -> Check if old appNo is already taken by someone else
+        const oldAppNo = parsed.appNo;
+        const appNoTaken = oldAppNo && liveApps.some(a => String(a.appNo).trim() === String(oldAppNo).trim());
+
+        let assignedAppNo = oldAppNo;
+        if (!assignedAppNo || appNoTaken) {
+          let baseMin = 1000, baseMax = 1999;
+          if (parsed.level.includes("LEVEL-2")) { baseMin = 2000; baseMax = 2999; }
+          else if (parsed.level.includes("LEVEL-3")) { baseMin = 3000; baseMax = 3999; }
+
+          let maxInLevel = baseMin;
+          liveApps.forEach(a => {
+            const n = parseInt(a.appNo) || 0;
+            if (n > baseMin && n <= baseMax && n > maxInLevel) maxInLevel = n;
+          });
+          assignedAppNo = (maxInLevel + 1).toString();
+        }
+
+        parsed.appNo = assignedAppNo;
+
+        // Sync to Google Sheet via Apps Script Webhook
+        const cfg = getSettings();
+        const targetWebhook = (cfg.webhookUrl && cfg.webhookUrl.trim() !== "")
+          ? cfg.webhookUrl
+          : "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+
+        let sentOk = false;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            await fetch(targetWebhook, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(parsed)
+            });
+            sentOk = true;
+            break;
+          } catch (err) {
+            if (attempt < 2) await new Promise(r => setTimeout(r, 1200));
+          }
+        }
+
+        if (!sentOk) {
+          throw new Error("Google Sheet सर्वर से संपर्क नहीं हो सका। कृपया इंटरनेट जांचकर पुनः प्रयास करें।");
+        }
+
+        // Re-verify from Google Sheet to get confirmed server-assigned roll number
+        await new Promise(r => setTimeout(r, 1600));
+        const refreshedApps = await fetchLiveGoogleSheetApplications(false);
+        const confirmedRow = refreshedApps.find(a =>
+          (parsed.utr && a.utr && a.utr.trim().toUpperCase() === parsed.utr) ||
+          ((a.name || "").trim().toUpperCase() === parsed.name && normWa(a.whatsapp) === parsed.whatsapp)
+        );
+        if (confirmedRow && confirmedRow.appNo) {
+          parsed.appNo = confirmedRow.appNo;
+        }
+
+        const noteText = (oldAppNo && parsed.appNo !== oldAppNo)
+          ? `पुराना क्रमांक (${oldAppNo}) किसी अन्य विद्यार्थी को मिल चुका था, इसलिए नया क्रमांक <strong>${parsed.appNo}</strong> आवंटित कर Google Sheet में जोड़ दिया गया है।`
+          : `आवेदन क्रमांक <strong>${parsed.appNo}</strong> सफलतापूर्वक Google Sheet में जोड़ दिया गया है।`;
+
+        statusBox.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs space-y-2">
+            <div class="font-bold">✅ डेटा रिकवर होकर Google Sheet में जुड़ गया है!</div>
+            <div class="text-[11px] text-emerald-800">${noteText}</div>
+          </div>`;
+
+        // Open new slip & auto-download updated PDF
+        setTimeout(() => {
+          viewExistingSlip(parsed);
+          setTimeout(() => {
+            downloadSlipPDF();
+          }, 900);
+        }, 700);
+      } catch (err) {
+        console.error("Receipt PDF recovery error:", err);
+        statusBox.innerHTML = `
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            ❌ त्रुटि: ${err.message}
+          </div>`;
+      } finally {
+        if (event.target) event.target.value = "";
+      }
     }
 
     function viewExistingSlip(appData) {
@@ -3068,13 +3371,8 @@ ${url}
         if (maxL2 >= 2001) localStorage.setItem("gk_seq_l2", maxL2.toString());
         if (maxL3 >= 3001) localStorage.setItem("gk_seq_l3", maxL3.toString());
 
-        // Update used UTRs
-        const usedUtrs = JSON.parse(localStorage.getItem("gk_used_utrs") || "[]");
-        const utrSet = new Set(usedUtrs);
-        mergedList.forEach(a => {
-          if (a.utr && a.utr !== "ADMIN_BYPASS_NO_UTR") utrSet.add(a.utr);
-        });
-        localStorage.setItem("gk_used_utrs", JSON.stringify(Array.from(utrSet)));
+        // Clear any legacy local UTR cache so Google Sheet remains the single source of truth
+        localStorage.removeItem("gk_used_utrs");
 
         const syncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         if (syncStatusText) {
