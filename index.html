@@ -47,6 +47,32 @@
     }
 
     /* All Applicants PDF & Landscape Print Mode */
+    @media print {
+      body.report-print-active header,
+      body.report-print-active main,
+      body.report-print-active #adminDashboard,
+      body.report-print-active #adminModal,
+      body.report-print-active #demoScreenshotModal,
+      body.report-print-active #adminOmrModal,
+      body.report-print-active #omrPrintContainer {
+        display: none !important;
+      }
+      body.report-print-active #fullReportPrintContainer {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body.report-print-active .pdf-report-page {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 4mm !important;
+        box-sizing: border-box !important;
+      }
+    }
     body.report-print-active * { visibility: hidden !important; }
     body.report-print-active #fullReportPrintContainer,
     body.report-print-active #fullReportPrintContainer * { visibility: visible !important; }
@@ -57,7 +83,7 @@
       top: 0 !important;
       width: 100% !important;
       margin: 0 !important;
-      padding: 6mm !important;
+      padding: 0 !important;
       background: #ffffff !important;
       box-sizing: border-box !important;
     }
@@ -1214,7 +1240,7 @@
         <!-- Shareable Link Info Box -->
         <div class="p-2.5 bg-white/90 rounded-xl border border-emerald-200 flex items-center justify-between gap-2 text-[11px]">
           <span class="text-slate-600 truncate font-mono text-[10px]" id="adminBypassLinkText">
-            https://yadavnagji-web.github.io/gk-exam-portal/?bypass=Nagji@012
+            https://gk-exam-portal.vercel.app/?bypass=Nagji@012
           </span>
           <button type="button" onclick="copyAdminBypassLink()" class="shrink-0 px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg font-bold text-[10px] transition">
             कॉपी करें
@@ -1367,6 +1393,22 @@
       setInterval(fetchLiveCloudConfig, 30000);
       // Periodic background sync from Google Sheet every 60 seconds
       setInterval(() => fetchLiveGoogleSheetApplications(false), 60000);
+
+      // Update displayed bypass link to current origin
+      const bypassLinkEl = document.getElementById("adminBypassLinkText");
+      if (bypassLinkEl && window.location && window.location.origin && window.location.origin !== "null") {
+        bypassLinkEl.innerText = `${window.location.origin}${window.location.pathname}?bypass=Nagji@012`;
+      }
+
+      // Check URL ?bypass=Nagji@012 for Direct Admin Bypass Registration
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("bypass") === "Nagji@012") {
+          setTimeout(() => {
+            startAdminBypassRegistration();
+          }, 300);
+        }
+      } catch (e) {}
     });
 
     // REAL-TIME CLOUD CONFIG SYNC ACROSS ALL DEVICES
@@ -2272,28 +2314,54 @@
     function startAdminBypassRegistration(lvl) {
       closeAdminModal();
 
+      // Hide Admin Dashboard and ensure Apply Tab is visible
+      const adminDash = document.getElementById("adminDashboard");
+      const applyTab = document.getElementById("applyTab");
+      const verifyTab = document.getElementById("verifyTab");
+      const pdfWrapper = document.getElementById("pdfWrapper");
+      if (adminDash) adminDash.classList.add("hidden");
+      if (verifyTab) verifyTab.classList.add("hidden");
+      if (pdfWrapper) pdfWrapper.classList.add("hidden");
+      if (applyTab) applyTab.classList.remove("hidden");
+
       if (lvl) {
         selectedLevel = lvl;
+      } else {
+        selectedLevel = "";
       }
 
       if (!selectedLevel) {
-        const choice = prompt("कृपया परीक्षा स्तर चुनें:\n1. LEVEL-1 (12th ABOVE) - ₹20\n2. LEVEL-2 (CLASS 9-12) - ₹20\n3. LEVEL-3 (CLASS 5-8) - ₹10\n\n1, 2 या 3 लिखें:", "1");
-        if (choice === "2") {
+        const choice = prompt("कृपया परीक्षा स्तर चुनें:\n1. LEVEL-1 (12TH ABOVE) - ₹20\n2. LEVEL-2 (CLASS 9-12) - ₹20\n3. LEVEL-3 (CLASS 5-8) - ₹10\n\n1, 2 या 3 लिखें:", "1");
+        if (choice === null) return;
+        if (choice.trim() === "2") {
           selectedLevel = "LEVEL-2 (CLASS 9-12)";
           selectedFee = 20;
-        } else if (choice === "3") {
+        } else if (choice.trim() === "3") {
           selectedLevel = "LEVEL-3 (CLASS 5-8)";
           selectedFee = 10;
         } else {
-          selectedLevel = "LEVEL-1 (12th ABOVE)";
+          selectedLevel = "LEVEL-1 (12TH ABOVE)";
           selectedFee = 20;
         }
       }
 
-      isAdminBypassActive = true; 
+      window.selectedLevel = selectedLevel;
+      window.selectedFee = selectedFee;
+      isAdminBypassActive = true;
       window.isAdminBypassActive = true;
       hasUploadedReceipt = true;
       window.hasUploadedReceipt = true;
+
+      // Sync dropdown UI if present
+      const dd = document.getElementById("levelSelectDropdown");
+      if (dd) {
+        for (let i = 0; i < dd.options.length; i++) {
+          if (dd.options[i].value && dd.options[i].value.toUpperCase().includes(selectedLevel.split(" ")[0])) {
+            dd.selectedIndex = i;
+            break;
+          }
+        }
+      }
       
       // Auto-generate official exemption reference
       const randomSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -2462,7 +2530,7 @@ ${url}
         finalFee = 20;
       }
       let finalFeeStatus = `PAID (₹${finalFee})`;
-      if (utr === "ADMIN_BYPASS_NO_UTR") {
+      if (utr === "ADMIN_BYPASS_NO_UTR" || utr.startsWith("ADMIN-FREE")) {
         finalFee = 0;
         finalFeeStatus = "FREE (BYPASS)";
       }
@@ -3747,7 +3815,7 @@ ${url}
             </tfoot>` : "";
 
         pagesHtml += `
-          <div class="${!isLast ? 'pdf-report-page-break' : ''}" style="width: 1080px; padding: 14px; background: #ffffff; color: #0f172a; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
+          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: 1080px; padding: 14px; background: #ffffff; color: #0f172a; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
             ${headerHtml}
             <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #1e293b; background: #ffffff;">
               <thead>
@@ -3808,16 +3876,59 @@ ${url}
         reportEl.classList.remove("hidden");
         reportEl.style.cssText = "position: absolute; left: 0; top: 0; width: 1080px; max-width: none; background: #ffffff; z-index: 9999;";
 
-        const opt = {
-          margin: [4, 4, 4, 4],
-          filename: `GK_Exam_${examYear}_All_Applicants_Report.pdf`,
-          image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1120 },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-          pagebreak: { mode: ['css', 'legacy'], after: '.pdf-report-page-break' }
-        };
+        const pageNodes = Array.from(reportEl.querySelectorAll(".pdf-report-page"));
+        if (pageNodes.length > 0) {
+          const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+          const pdf = JsPDFCtor
+            ? new JsPDFCtor({ unit: "mm", format: "a4", orientation: "landscape" })
+            : await html2pdf().set({ jsPDF: { unit: "mm", format: "a4", orientation: "landscape" } }).from(document.createElement("div")).toPdf().get("pdf");
 
-        await html2pdf().set(opt).from(reportEl).save();
+          const pageWidthMm = 297;
+          const pageHeightMm = 210;
+          const marginMm = 4;
+          const maxImgWidthMm = pageWidthMm - marginMm * 2;
+          const maxImgHeightMm = pageHeightMm - marginMm * 2;
+
+          for (let i = 0; i < pageNodes.length; i++) {
+            if (btnText) btnText.innerText = `⏳ PDF पेज ${i + 1}/${pageNodes.length}...`;
+            const canvas = await html2pdf()
+              .set({
+                html2canvas: {
+                  scale: 2,
+                  useCORS: true,
+                  backgroundColor: "#ffffff",
+                  scrollX: 0,
+                  scrollY: 0,
+                  windowWidth: 1120
+                }
+              })
+              .from(pageNodes[i])
+              .toCanvas()
+              .get("canvas");
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.95);
+            let drawW = maxImgWidthMm;
+            let drawH = (canvas.height * drawW) / canvas.width;
+            if (drawH > maxImgHeightMm) {
+              drawH = maxImgHeightMm;
+              drawW = (canvas.width * drawH) / canvas.height;
+            }
+            if (i > 0) pdf.addPage("a4", "landscape");
+            pdf.addImage(imgData, "JPEG", marginMm, marginMm, drawW, drawH);
+          }
+
+          pdf.save(`GK_Exam_${examYear}_All_Applicants_Report.pdf`);
+        } else {
+          const opt = {
+            margin: [4, 4, 4, 4],
+            filename: `GK_Exam_${examYear}_All_Applicants_Report.pdf`,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1120 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+            pagebreak: { mode: ['css', 'legacy'], after: '.pdf-report-page-break' }
+          };
+          await html2pdf().set(opt).from(reportEl).save();
+        }
       } catch (err) {
         console.error("PDF download error:", err);
         alert("PDF तैयार करने में त्रुटि: " + err.message);
@@ -3848,13 +3959,24 @@ ${url}
         reportEl.classList.remove("hidden");
         document.body.classList.add("report-print-active");
 
+        // Inject @page A4 landscape rule temporarily for accurate landscape print preview
+        let dynStyle = document.getElementById("dynamicLandscapePrintStyle");
+        if (!dynStyle) {
+          dynStyle = document.createElement("style");
+          dynStyle.id = "dynamicLandscapePrintStyle";
+          dynStyle.textContent = "@page { size: A4 landscape; margin: 6mm; }";
+          document.head.appendChild(dynStyle);
+        }
+
         setTimeout(() => {
           window.print();
           setTimeout(() => {
             document.body.classList.remove("report-print-active");
             reportEl.classList.add("hidden");
+            const st = document.getElementById("dynamicLandscapePrintStyle");
+            if (st) st.remove();
           }, 1500);
-        }, 500);
+        }, 400);
       } catch (err) {
         console.error("Print report error:", err);
         alert("प्रिंट तैयार करने में त्रुटि: " + err.message);
