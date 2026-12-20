@@ -1303,9 +1303,14 @@
         <div class="space-y-2 pt-2 border-t border-slate-200">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-bold text-slate-700">अंतिम तिथि व समय सेट करें (Auto-Close):</label>
-            <span id="deadlineStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              पोर्टल खुला है
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="cloudSyncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                सिंक जांच...
+              </span>
+              <span id="deadlineStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                पोर्टल खुला है
+              </span>
+            </div>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
@@ -1364,6 +1369,7 @@
       payeeName: "JALAD PRINTERS",
       deadline: "",
       isManuallyClosed: false,
+      updatedAt: "",
       googleSheetId: "1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY",
       webhookUrl: "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec"
     };
@@ -1420,57 +1426,112 @@
     });
 
     // REAL-TIME CLOUD CONFIG SYNC ACROSS ALL DEVICES
+    window.__cloudSyncActive = false;
+
+    function parseConfigTimestamp(ts) {
+      if (!ts) return 0;
+      const ms = Date.parse(ts);
+      return Number.isNaN(ms) ? 0 : ms;
+    }
+
+    function updateCloudSyncBadge(isActive) {
+      window.__cloudSyncActive = isActive;
+      const badge = document.getElementById("cloudSyncStatusBadge");
+      if (!badge) return;
+      if (isActive) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        badge.innerText = "🟢 लाइव क्लाउड सिंक चालू";
+      } else {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        badge.innerText = "🟡 Apps Script अपडेट बाकी";
+      }
+    }
+
     async function fetchLiveCloudConfig() {
-      // 1. Layer 1: Fetch config.json directly from GitHub Pages (Instant across all mobiles worldwide)
+      const cfg = getSettings();
+      const webhook = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+      let latestCandidate = null;
+
+      function considerCandidate(candidate) {
+        if (!candidate || typeof candidate !== "object") return;
+        const hasUsefulField = candidate.examYear || candidate.deadline !== undefined || candidate.isManuallyClosed !== undefined || candidate.upiId;
+        if (!hasUsefulField) return;
+        if (!latestCandidate) {
+          latestCandidate = candidate;
+          return;
+        }
+        const currTs = parseConfigTimestamp(latestCandidate.updatedAt);
+        const nextTs = parseConfigTimestamp(candidate.updatedAt);
+        if (nextTs >= currTs) {
+          latestCandidate = candidate;
+        }
+      }
+
+      // 1. Layer 1: Fetch config.json from Vercel (baseline / git-deployed fallback)
       try {
-        const localRes = await fetch(`./config.json?t=${Date.now()}`);
+        const localRes = await fetch(`./config.json?t=${Date.now()}`, { cache: "no-store" });
         if (localRes.ok) {
           const localData = await localRes.json();
-          if (localData && typeof localData === "object") {
-            applyCloudConfig(localData);
-          }
+          considerCandidate(localData);
         }
       } catch (err) {
         console.log("Local config fetch note:", err);
       }
 
-      // 2. Layer 2: Fetch dynamic live config from Google Apps Script Webhook
-      const cfg = getSettings();
-      const webhook = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
-      
+      // 2. Layer 2: Fetch dynamic live config from Google Apps Script Webhook (cross-device live updates)
+      let cloudResponded = false;
       try {
-        const res = await fetch(`${webhook}?action=getConfig&t=${Date.now()}`);
+        const res = await fetch(`${webhook}?action=getConfig&t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const text = await res.text();
           if (text && text.trim().startsWith("{")) {
             const cloudData = JSON.parse(text);
             if (cloudData && typeof cloudData === "object" && (cloudData.examYear || cloudData.deadline !== undefined)) {
-              applyCloudConfig(cloudData);
+              cloudResponded = true;
+              updateCloudSyncBadge(true);
+              considerCandidate(cloudData);
             }
           }
-          return;
         }
       } catch (err) {
         console.log("Direct cloud fetch note:", err);
       }
 
-      // 3. JSONP fallback (for cross-origin Apps Script)
-      try {
-        const s = document.createElement("script");
-        s.src = `${webhook}?action=getConfig&callback=onCloudConfigLoaded&t=${Date.now()}`;
-        s.onerror = () => s.remove();
-        s.onload = () => s.remove();
-        document.body.appendChild(s);
-      } catch (err) {}
+      if (latestCandidate) {
+        applyCloudConfig(latestCandidate);
+      }
+
+      // 3. JSONP fallback (if direct fetch was blocked by CORS)
+      if (!cloudResponded) {
+        updateCloudSyncBadge(false);
+        try {
+          const s = document.createElement("script");
+          s.src = `${webhook}?action=getConfig&callback=onCloudConfigLoaded&t=${Date.now()}`;
+          s.onerror = () => s.remove();
+          s.onload = () => s.remove();
+          document.body.appendChild(s);
+        } catch (err) {}
+      }
     }
 
     window.onCloudConfigLoaded = function(cloudData) {
-      applyCloudConfig(cloudData);
+      if (cloudData && typeof cloudData === "object" && (cloudData.examYear || cloudData.deadline !== undefined)) {
+        updateCloudSyncBadge(true);
+        applyCloudConfig(cloudData);
+      }
     };
 
     function applyCloudConfig(cloudData) {
       if (!cloudData) return;
       const cfg = getSettings();
+      const localTs = parseConfigTimestamp(cfg.updatedAt);
+      const incomingTs = parseConfigTimestamp(cloudData.updatedAt);
+
+      // Never overwrite a newer admin update with an older config.json/cloud snapshot
+      if (localTs > 0 && incomingTs > 0 && incomingTs < localTs) {
+        return;
+      }
+
       let changed = false;
 
       if (cloudData.deadline !== undefined && cloudData.deadline !== cfg.deadline) {
@@ -1483,6 +1544,18 @@
       }
       if (cloudData.examYear && cloudData.examYear !== cfg.examYear) {
         cfg.examYear = cloudData.examYear;
+        changed = true;
+      }
+      if (cloudData.upiId && cloudData.upiId !== cfg.upiId) {
+        cfg.upiId = cloudData.upiId;
+        changed = true;
+      }
+      if (cloudData.payeeName && cloudData.payeeName !== cfg.payeeName) {
+        cfg.payeeName = cloudData.payeeName;
+        changed = true;
+      }
+      if (cloudData.updatedAt && cloudData.updatedAt !== cfg.updatedAt) {
+        cfg.updatedAt = cloudData.updatedAt;
         changed = true;
       }
 
@@ -1507,7 +1580,10 @@
             config: {
               examYear: updatedCfg.examYear || "2026-27",
               deadline: updatedCfg.deadline || "",
-              isManuallyClosed: updatedCfg.isManuallyClosed === true
+              isManuallyClosed: updatedCfg.isManuallyClosed === true,
+              upiId: updatedCfg.upiId || "jalad63675358@barodampay",
+              payeeName: updatedCfg.payeeName || "JALAD PRINTERS",
+              updatedAt: updatedCfg.updatedAt || new Date().toISOString()
             }
           })
         });
@@ -3594,21 +3670,24 @@ ${url}
       const cfg = getSettings();
       cfg.upiId = upi;
       if (payee) cfg.payeeName = payee;
+      cfg.updatedAt = new Date().toISOString();
       saveSettings(cfg);
       applySettings();
       pushConfigToCloud(cfg);
       alert(`✅ UPI ID सफलतापूर्वक अपडेट हुई:\nUPI ID: ${upi}\nप्राप्तकर्ता: ${cfg.payeeName}\n\nयह सेटिंग्स ऑनलाइन सुरक्षित हो गई हैं।`);
     }
 
-        // SAVE EXAM YEAR SETTING
+    // SAVE EXAM YEAR SETTING
     function saveExamYearSetting() {
       const val = document.getElementById("adminExamYearInput").value.trim();
       if (!val) { alert("कृपया सही परीक्षा वर्ष दर्ज करें!"); return; }
       const cfg = getSettings();
       cfg.examYear = val;
+      cfg.updatedAt = new Date().toISOString();
       saveSettings(cfg);
       applySettings();
-      alert(`✅ परीक्षा वर्ष सफलतापूर्वक अपडेट हुआ: ${val}`);
+      pushConfigToCloud(cfg);
+      alert(`✅ परीक्षा वर्ष सफलतापूर्वक ऑनलाइन अपडेट हुआ: ${val}`);
     }
 
     // SAVE WEBHOOK URL SETTING
@@ -3617,6 +3696,7 @@ ${url}
       const cfg = getSettings();
       cfg.webhookUrl = val;
       saveSettings(cfg);
+      fetchLiveCloudConfig();
       alert("✅ Google Apps Script Webhook लिंक सफलतापूर्वक सेव हुआ!");
     }
 
@@ -3626,6 +3706,7 @@ ${url}
       const cfg = getSettings();
       cfg.deadline = val;
       cfg.isManuallyClosed = false;
+      cfg.updatedAt = new Date().toISOString();
       saveSettings(cfg);
       applySettings();
       checkDeadlineStatus();
@@ -3637,6 +3718,7 @@ ${url}
     function toggleManualClose() {
       const cfg = getSettings();
       cfg.isManuallyClosed = !cfg.isManuallyClosed;
+      cfg.updatedAt = new Date().toISOString();
       saveSettings(cfg);
       checkDeadlineStatus();
       refreshAdminDashboard();
