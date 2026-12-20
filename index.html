@@ -1371,7 +1371,7 @@
       isManuallyClosed: false,
       updatedAt: "",
       googleSheetId: "1Conl0mJSbflnwYQ0Rmc4ps-vMcbtSTpZzFAjguxemxY",
-      webhookUrl: "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec"
+      webhookUrl: "https://script.google.com/macros/s/AKfycbx84WJCkMjcds4_KfTHgIk-Hs0yStRsycHbtLfbzypUfJ89dc8m6VkHQArVz25f2gvv8w/exec"
     };
 
     // Current State
@@ -1449,7 +1449,7 @@
 
     async function fetchLiveCloudConfig() {
       const cfg = getSettings();
-      const webhook = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+      const webhook = cfg.webhookUrl || "https://script.google.com/macros/s/AKfycbx84WJCkMjcds4_KfTHgIk-Hs0yStRsycHbtLfbzypUfJ89dc8m6VkHQArVz25f2gvv8w/exec";
       let latestCandidate = null;
 
       function considerCandidate(candidate) {
@@ -1569,7 +1569,7 @@
 
     // PUSH ADMIN SETTINGS TO CLOUD
     async function pushConfigToCloud(updatedCfg) {
-      const webhook = updatedCfg.webhookUrl || "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+      const webhook = updatedCfg.webhookUrl || "https://script.google.com/macros/s/AKfycbx84WJCkMjcds4_KfTHgIk-Hs0yStRsycHbtLfbzypUfJ89dc8m6VkHQArVz25f2gvv8w/exec";
       try {
         await fetch(webhook, {
           method: "POST",
@@ -2646,7 +2646,7 @@ ${url}
       // 2. Submit to Permanent Google Apps Script Webhook WITH AWAIT & RETRY
       const targetWebhook = (cfg.webhookUrl && cfg.webhookUrl.trim() !== "")
         ? cfg.webhookUrl
-        : "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+        : "https://script.google.com/macros/s/AKfycbx84WJCkMjcds4_KfTHgIk-Hs0yStRsycHbtLfbzypUfJ89dc8m6VkHQArVz25f2gvv8w/exec";
 
       let sentOk = false;
       for (let attempt = 1; attempt <= 2; attempt++) {
@@ -2997,7 +2997,7 @@ ${url}
         const cfg = getSettings();
         const targetWebhook = (cfg.webhookUrl && cfg.webhookUrl.trim() !== "")
           ? cfg.webhookUrl
-          : "https://script.google.com/macros/s/AKfycbxp3r8EdZVAi5xHl2OapTrQYuLr-eW-mBaM6VtFVEJesQb6kXXNmruanf_U9qtKDZ4JkA/exec";
+          : "https://script.google.com/macros/s/AKfycbx84WJCkMjcds4_KfTHgIk-Hs0yStRsycHbtLfbzypUfJ89dc8m6VkHQArVz25f2gvv8w/exec";
 
         let sentOk = false;
         for (let attempt = 1; attempt <= 2; attempt++) {
