@@ -1187,9 +1187,10 @@
             </button>
             <button id="btnPrintAllPdf" type="button" onclick="printAllApplicationsReport()" class="w-full py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-              <span>A4 Landscape प्रिंट / प्रीव्यू</span>
+              <span>A4 Portrait प्रिंट / प्रीव्यू</span>
             </button>
           </div>
+          <div id="rollConflictReportBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-slate-900"></div>
         </div>
 
       </div>
@@ -3427,7 +3428,8 @@ ${url}
             feeStatus: feeStatusText,
             feeAmount: feeAmount,
             utr: utr,
-            dateStr: formatGvizDate(getVal(0)) || new Date().toLocaleDateString('en-IN')
+            dateStr: formatGvizDate(getVal(0)) || new Date().toLocaleDateString('en-IN'),
+            _sheetRow: result.length + 1
           });
         });
 
@@ -3520,17 +3522,115 @@ ${url}
         // STRICT REQUIREMENT: Delete local application memory - NEVER read from localStorage
         localStorage.removeItem("gk_all_applications");
 
-        const mergedList = Array.from(allMap.values());
+        const rawMergedList = Array.from(allMap.values());
 
-        // Sort ascending by Application Number (1001, 1002...)
-        mergedList.sort((a, b) => {
-          const na = parseInt(a.appNo) || 0;
-          const nb = parseInt(b.appNo) || 0;
-          return na - nb;
+        // AUTO-RESOLVE DUPLICATE ROLL NUMBERS ACROSS ALL 3 LEVELS (ZERO DATA DELETION):
+        // Within each level, the first student keeps the original roll no; any later student
+        // with the same/double roll no is moved to the END of that level and allotted a fresh sequential roll no.
+        function parseIndianDateMs(str) {
+          const m = String(str || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+          if (!m) return Number.MAX_SAFE_INTEGER;
+          return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)).getTime();
+        }
+        function getLevelBucket(a) {
+          const lvl = (a.level || "").toUpperCase();
+          const num = parseInt(a.appNo) || 0;
+          if (lvl.includes("LEVEL-1") || lvl.includes("LEVEL 1") || (num >= 1000 && num < 2000)) return "Level-1";
+          if (lvl.includes("LEVEL-2") || lvl.includes("LEVEL 2") || (num >= 2000 && num < 3000)) return "Level-2";
+          return "Level-3";
+        }
+
+        const buckets = { "Level-1": [], "Level-2": [], "Level-3": [] };
+        rawMergedList.forEach(item => buckets[getLevelBucket(item)].push(item));
+
+        const baseStarts = { "Level-1": 1000, "Level-2": 2000, "Level-3": 3000 };
+        const reallotmentReport = {
+          totalDuplicates: 0,
+          counts: { "Level-1": 0, "Level-2": 0, "Level-3": 0 },
+          items: []
+        };
+
+        const mergedList = [];
+        ["Level-1", "Level-2", "Level-3"].forEach(lvlKey => {
+          const list = buckets[lvlKey];
+          list.sort((a, b) => {
+            const na = parseInt(a.appNo) || 0;
+            const nb = parseInt(b.appNo) || 0;
+            if (na !== nb) return na - nb;
+            const ra = a._sheetRow || 0;
+            const rb = b._sheetRow || 0;
+            if (ra !== rb) return ra - rb;
+            return parseIndianDateMs(a.timestamp || a.dateStr) - parseIndianDateMs(b.timestamp || b.dateStr);
+          });
+
+          let maxRoll = baseStarts[lvlKey];
+          list.forEach(a => {
+            const n = parseInt(a.appNo) || 0;
+            if (n > maxRoll) maxRoll = n;
+          });
+
+          const usedRolls = new Set();
+          const keepers = [];
+          const movedToEnd = [];
+
+          list.forEach(a => {
+            const rollNum = parseInt(a.appNo) || 0;
+            if (rollNum > 0 && !usedRolls.has(rollNum)) {
+              usedRolls.add(rollNum);
+              keepers.push(a);
+            } else {
+              maxRoll += 1;
+              while (usedRolls.has(maxRoll)) maxRoll += 1;
+              usedRolls.add(maxRoll);
+              const oldRoll = String(a.appNo || "-");
+              const updatedItem = Object.assign({}, a, {
+                originalAppNo: oldRoll,
+                appNo: String(maxRoll),
+                rollReallotted: true
+              });
+              movedToEnd.push(updatedItem);
+              reallotmentReport.totalDuplicates += 1;
+              reallotmentReport.counts[lvlKey] += 1;
+              reallotmentReport.items.push({
+                level: lvlKey,
+                oldRoll: oldRoll,
+                newRoll: String(maxRoll),
+                name: a.name || "-",
+                father: a.father || "-",
+                village: a.village || "-",
+                whatsapp: a.whatsapp || "-"
+              });
+            }
+          });
+
+          mergedList.push(...keepers, ...movedToEnd);
         });
+
+        window.rollNoReallotmentReport = reallotmentReport;
 
         // Store purely in memory
         window.liveGoogleSheetApplications = mergedList;
+
+        // Render Duplicate Roll No Auto-Fix Report inside Admin Dashboard if present
+        const conflictBox = document.getElementById("rollConflictReportBox");
+        if (conflictBox) {
+          if (reallotmentReport.totalDuplicates > 0) {
+            conflictBox.classList.remove("hidden");
+            const rowsSummary = reallotmentReport.items.map(it =>
+              `<div class="flex flex-wrap justify-between gap-1 py-0.5 border-b border-amber-200/70 last:border-0">
+                <span><strong>${it.level}:</strong> ${it.name} (${it.village})</span>
+                <span class="font-mono font-black text-blue-900">रोल ${it.oldRoll} → ${it.newRoll}</span>
+              </div>`
+            ).join("");
+            conflictBox.innerHTML = `
+              <div class="font-black text-amber-950 mb-1">
+                ✅ डुप्लिकेट रोल नं. ऑटो-सुधार: कुल ${reallotmentReport.totalDuplicates} (L1: ${reallotmentReport.counts["Level-1"]}, L2: ${reallotmentReport.counts["Level-2"]}, L3: ${reallotmentReport.counts["Level-3"]}) — अंत में नया रोल नं. आवंटित
+              </div>
+              <div class="space-y-0.5 text-[10px]">${rowsSummary}</div>`;
+          } else {
+            conflictBox.classList.add("hidden");
+          }
+        }
 
         // Update sequence numbers for fresh forms
         let maxL1 = 1000, maxL2 = 2000, maxL3 = 3000;
@@ -3848,7 +3948,7 @@ ${url}
       });
       const totalFee = feeL1 + feeL2 + feeL3;
 
-      const ROWS_PER_PAGE = 24;
+      const ROWS_PER_PAGE = 21;
       const totalPages = Math.max(1, Math.ceil(allApps.length / ROWS_PER_PAGE));
       let pagesHtml = "";
 
@@ -3862,22 +3962,22 @@ ${url}
         pageApps.forEach((a, localIdx) => {
           const idx = startIdx + localIdx;
           const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
-          const cellStyle = "border: 1.2px solid #000000; padding: 5px 4px; color: #000000; font-weight: 700; word-break: break-word; overflow-wrap: anywhere; vertical-align: middle; line-height: 1.25;";
+          const cellStyle = "border: 1.2px solid #000000; padding: 4.5px 3.5px; color: #000000; font-weight: 700; word-break: break-word; overflow-wrap: anywhere; overflow: hidden; max-width: 0; box-sizing: border-box; vertical-align: middle; line-height: 1.25;";
           rowsHtml += `
             <tr style="background-color: ${bg}; text-transform: uppercase;">
-              <td style="${cellStyle} text-align: center; font-size: 10.5px;">${idx + 1}</td>
-              <td style="${cellStyle} text-align: center; font-size: 11px; font-weight: 800;">${a.appNo || '-'}</td>
-              <td style="${cellStyle} text-align: left; font-size: 9.5px;">${a.level || '-'}</td>
-              <td style="${cellStyle} text-align: left; font-size: 10.5px; font-weight: 800;">${a.name || '-'}</td>
-              <td style="${cellStyle} text-align: left; font-size: 10px;">${a.father || '-'}</td>
-              <td style="${cellStyle} text-align: center; font-size: 10px;">${a.studentClass || '-'}</td>
-              <td style="${cellStyle} text-align: center; font-size: 10px; white-space: nowrap;">${a.whatsapp || '-'}</td>
-              <td style="${cellStyle} text-align: left; font-size: 10px;">${a.village || '-'}</td>
+              <td style="${cellStyle} text-align: center; font-size: 10px;">${idx + 1}</td>
+              <td style="${cellStyle} text-align: center; font-size: 10.5px; font-weight: 800;">${a.appNo || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 9px;">${a.level || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 9.8px; font-weight: 800;">${a.name || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 9.5px;">${a.father || '-'}</td>
+              <td style="${cellStyle} text-align: center; font-size: 8.8px;">${a.studentClass || '-'}</td>
+              <td style="${cellStyle} text-align: center; font-size: 9.5px;">${a.whatsapp || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 9.5px;">${a.village || '-'}</td>
             </tr>`;
         });
 
         const headerHtml = isFirst ? `
-          <div style="border-bottom: 2.5px solid #000000; padding-bottom: 8px; margin-bottom: 10px; width: 100%; box-sizing: border-box; color: #000000;">
+          <div style="border-bottom: 2.5px solid #000000; padding-bottom: 8px; margin-bottom: 9px; width: 100%; box-sizing: border-box; color: #000000;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
               <div style="min-width: 0;">
                 <h1 style="margin: 0; font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: 0.4px;">
@@ -3923,30 +4023,31 @@ ${url}
               </tr>
             </tfoot>` : "";
 
+        const thStyle = "border: 1.5px solid #000000; padding: 5.5px 3px; font-size: 10px; font-weight: 900; color: #000000; overflow: hidden; word-break: break-word; box-sizing: border-box;";
         pagesHtml += `
-          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: 794px; margin: 0 auto; padding: 16px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; overflow: hidden; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
+          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: 794px; margin: 0 auto; padding: 14px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; overflow: hidden; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
             ${headerHtml}
             <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000; background: #ffffff; color: #000000;">
               <colgroup>
-                <col style="width: 5%;">
-                <col style="width: 9%;">
-                <col style="width: 14%;">
-                <col style="width: 20%;">
+                <col style="width: 4.5%;">
+                <col style="width: 7.5%;">
+                <col style="width: 13.5%;">
                 <col style="width: 19%;">
-                <col style="width: 8%;">
+                <col style="width: 18.5%;">
+                <col style="width: 12%;">
                 <col style="width: 13%;">
                 <col style="width: 12%;">
               </colgroup>
               <thead>
                 <tr style="background-color: #e2e8f0; color: #000000;">
-                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">क्र.</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">रोल न.</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">परीक्षा स्तर</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">विद्यार्थी का नाम</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">पिता/पति का नाम</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">कक्षा</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">व्हाट्सएप</th>
-                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">गांव</th>
+                  <th style="${thStyle} text-align: center;">क्र.</th>
+                  <th style="${thStyle} text-align: center;">रोल न.</th>
+                  <th style="${thStyle} text-align: left;">परीक्षा स्तर</th>
+                  <th style="${thStyle} text-align: left;">विद्यार्थी का नाम</th>
+                  <th style="${thStyle} text-align: left;">पिता/पति का नाम</th>
+                  <th style="${thStyle} text-align: center;">कक्षा</th>
+                  <th style="${thStyle} text-align: center;">व्हाट्सएप</th>
+                  <th style="${thStyle} text-align: left;">गांव</th>
                 </tr>
               </thead>
               <tbody>
