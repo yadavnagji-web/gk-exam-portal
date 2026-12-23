@@ -3848,7 +3848,7 @@ ${url}
       });
       const totalFee = feeL1 + feeL2 + feeL3;
 
-      const ROWS_PER_PAGE = 14;
+      const ROWS_PER_PAGE = 24;
       const totalPages = Math.max(1, Math.ceil(allApps.length / ROWS_PER_PAGE));
       let pagesHtml = "";
 
@@ -3862,100 +3862,91 @@ ${url}
         pageApps.forEach((a, localIdx) => {
           const idx = startIdx + localIdx;
           const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
-          const cellWrap = "word-break: break-word; overflow-wrap: anywhere; vertical-align: middle;";
+          const cellStyle = "border: 1.2px solid #000000; padding: 5px 4px; color: #000000; font-weight: 700; word-break: break-word; overflow-wrap: anywhere; vertical-align: middle; line-height: 1.25;";
           rowsHtml += `
-            <tr style="background-color: ${bg}; border-bottom: 1px solid #cbd5e1; text-transform: uppercase;">
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; text-align: center; font-family: monospace; font-size: 10px; font-weight: bold; color: #0f172a; ${cellWrap}">${idx + 1}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; text-align: center; font-family: monospace; font-size: 10.5px; font-weight: 900; color: #1e3a8a; ${cellWrap}">${a.appNo || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 5px; font-size: 9.5px; font-weight: bold; color: #0f172a; ${cellWrap}">${a.level || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 5px; font-size: 10px; font-weight: 800; color: #0f172a; ${cellWrap}">${a.name || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 5px; font-size: 9.5px; color: #334155; ${cellWrap}">${a.father || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; font-size: 9.5px; text-align: center; color: #334155; ${cellWrap}">${a.studentClass || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; font-size: 9.5px; text-align: center; font-family: monospace; color: #0f172a; ${cellWrap}">${a.whatsapp || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 5px; font-size: 9.5px; font-weight: bold; color: #047857; ${cellWrap}">${a.village || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; font-size: 9.5px; text-align: center; font-weight: 900; color: #065f46; ${cellWrap}">${a.feeStatus || 'PAID'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; font-size: 8.5px; font-family: monospace; text-align: center; color: #475569; ${cellWrap}">${a.utr || '-'}</td>
-              <td style="border: 1px solid #94a3b8; padding: 5px 3px; font-size: 8.5px; text-align: center; color: #475569; ${cellWrap}">${a.dateStr || a.timestamp || '-'}</td>
+            <tr style="background-color: ${bg}; text-transform: uppercase;">
+              <td style="${cellStyle} text-align: center; font-size: 10.5px;">${idx + 1}</td>
+              <td style="${cellStyle} text-align: center; font-size: 11px; font-weight: 800;">${a.appNo || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 9.5px;">${a.level || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 10.5px; font-weight: 800;">${a.name || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 10px;">${a.father || '-'}</td>
+              <td style="${cellStyle} text-align: center; font-size: 10px;">${a.studentClass || '-'}</td>
+              <td style="${cellStyle} text-align: center; font-size: 10px; white-space: nowrap;">${a.whatsapp || '-'}</td>
+              <td style="${cellStyle} text-align: left; font-size: 10px;">${a.village || '-'}</td>
             </tr>`;
         });
 
         const headerHtml = isFirst ? `
-          <div style="border-bottom: 3px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 10px; width: 100%; box-sizing: border-box;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div style="border-bottom: 2.5px solid #000000; padding-bottom: 8px; margin-bottom: 10px; width: 100%; box-sizing: border-box; color: #000000;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
               <div style="min-width: 0;">
-                <h1 style="margin: 0; font-size: 19px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">
+                <h1 style="margin: 0; font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: 0.4px;">
                   GK EXAMINATION ${examYear}
                 </h1>
-                <h2 style="margin: 2px 0 0 0; font-size: 12.5px; font-weight: 800; color: #1e3a8a;">
+                <h2 style="margin: 2px 0 0 0; font-size: 12px; font-weight: 800; color: #000000;">
                   वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता - सम्पूर्ण पंजीकृत आवेदक सूची
                 </h2>
-                <p style="margin: 2px 0 0 0; font-size: 10px; color: #64748b;">
-                  आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन | आधिकारिक पोर्टल: gk-exam-portal.vercel.app
+                <p style="margin: 2px 0 0 0; font-size: 9.5px; font-weight: 700; color: #000000;">
+                  आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन | पोर्टल: gk-exam-portal.vercel.app
                 </p>
               </div>
-              <div style="text-align: right; font-size: 11px; flex-shrink: 0;">
-                <div style="display: inline-block; padding: 4px 10px; background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 8px; font-weight: bold;">
+              <div style="text-align: right; font-size: 10.5px; flex-shrink: 0; color: #000000;">
+                <div style="display: inline-block; padding: 3px 9px; background-color: #ffffff; color: #000000; border: 1.5px solid #000000; border-radius: 6px; font-weight: 800;">
                   कुल आवेदक: ${allApps.length} | पृष्ठ ${p + 1}/${totalPages}
                 </div>
-                <div style="margin-top: 4px; font-size: 10px; color: #64748b;">
-                  रिपोर्ट दिनांक: <strong>${reportDate}</strong>
+                <div style="margin-top: 4px; font-size: 9.5px; font-weight: 700; color: #000000;">
+                  दिनांक: ${reportDate}
                 </div>
               </div>
             </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 10px; align-items: center;">
-              <span style="padding: 2px 8px; background: #f1f5f9; border-radius: 6px; border: 1px solid #cbd5e1;"><strong>Level-1 (12th+):</strong> ${countL1} आवेदक (₹${feeL1})</span>
-              <span style="padding: 2px 8px; background: #eff6ff; border-radius: 6px; border: 1px solid #bfdbfe; color: #1e40af;"><strong>Level-2 (Class 9-12):</strong> ${countL2} आवेदक (₹${feeL2})</span>
-              <span style="padding: 2px 8px; background: #fefce8; border-radius: 6px; border: 1px solid #fde047; color: #854d0e;"><strong>Level-3 (Class 5-8):</strong> ${countL3} आवेदक (₹${feeL3})</span>
-              <span style="padding: 2px 8px; background: #ecfdf5; border-radius: 6px; border: 1px solid #a7f3d0; color: #065f46; margin-left: auto;"><strong>कुल शुल्क संग्रहण:</strong> ₹${totalFee.toLocaleString('en-IN')}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed #000000; font-size: 9.5px; font-weight: 700; color: #000000; align-items: center;">
+              <span style="padding: 2px 7px; background: #ffffff; border-radius: 4px; border: 1px solid #000000;">Level-1 (12th+): ${countL1}</span>
+              <span style="padding: 2px 7px; background: #ffffff; border-radius: 4px; border: 1px solid #000000;">Level-2 (9-12): ${countL2}</span>
+              <span style="padding: 2px 7px; background: #ffffff; border-radius: 4px; border: 1px solid #000000;">Level-3 (5-8): ${countL3}</span>
+              <span style="padding: 2px 7px; background: #ffffff; border-radius: 4px; border: 1px solid #000000; margin-left: auto;">कुल पंजीकृत: ${allApps.length}</span>
             </div>
           </div>` : `
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; margin-bottom: 8px; font-size: 11px; width: 100%; box-sizing: border-box;">
-            <strong style="color: #1e3a8a;">GK EXAMINATION ${examYear} — पंजीकृत आवेदक सूची (क्रमशः)</strong>
-            <span style="color: #475569; font-weight: bold;">पृष्ठ ${p + 1} / ${totalPages} (कुल आवेदक: ${allApps.length})</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 8px; font-size: 11px; font-weight: 800; color: #000000; width: 100%; box-sizing: border-box;">
+            <span>GK EXAMINATION ${examYear} — सम्पूर्ण आवेदक सूची (क्रमशः)</span>
+            <span>पृष्ठ ${p + 1} / ${totalPages} (कुल: ${allApps.length})</span>
           </div>`;
 
         const tfootHtml = isLast ? `
             <tfoot>
-              <tr style="background-color: #f1f5f9; font-weight: bold; border-top: 2px solid #1e293b;">
-                <td colspan="7" style="border: 1px solid #94a3b8; padding: 7px 10px; text-align: right; font-size: 11px; color: #0f172a;">
+              <tr style="background-color: #f1f5f9; font-weight: 800; border-top: 2px solid #000000;">
+                <td colspan="5" style="border: 1.2px solid #000000; padding: 6px 8px; text-align: right; font-size: 11px; font-weight: 800; color: #000000;">
                   कुल पंजीकृत आवेदन संख्या:
                 </td>
-                <td colspan="4" style="border: 1px solid #94a3b8; padding: 7px 10px; font-size: 11px; font-weight: 900; color: #1e3a8a;">
+                <td colspan="3" style="border: 1.2px solid #000000; padding: 6px 8px; font-size: 11px; font-weight: 900; color: #000000;">
                   ${allApps.length} आवेदन (सत्यापित सूची)
                 </td>
               </tr>
             </tfoot>` : "";
 
         pagesHtml += `
-          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: 1122px; margin: 0 auto; padding: 16px 18px; background: #ffffff; color: #0f172a; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; overflow: hidden; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
+          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: 794px; margin: 0 auto; padding: 16px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; overflow: hidden; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
             ${headerHtml}
-            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.5px solid #1e293b; background: #ffffff;">
+            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000; background: #ffffff; color: #000000;">
               <colgroup>
-                <col style="width: 3.5%;">
-                <col style="width: 7%;">
-                <col style="width: 11.5%;">
+                <col style="width: 5%;">
+                <col style="width: 9%;">
                 <col style="width: 14%;">
-                <col style="width: 13%;">
-                <col style="width: 6%;">
-                <col style="width: 9.5%;">
-                <col style="width: 10%;">
-                <col style="width: 6.5%;">
-                <col style="width: 11%;">
+                <col style="width: 20%;">
+                <col style="width: 19%;">
                 <col style="width: 8%;">
+                <col style="width: 13%;">
+                <col style="width: 12%;">
               </colgroup>
               <thead>
-                <tr style="background-color: #1e293b; color: #ffffff;">
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 10px;">क्र.</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 10px;">आवेदन नं.</th>
-                  <th style="border: 1px solid #475569; padding: 6px 5px; text-align: left; font-size: 10px;">परीक्षा स्तर</th>
-                  <th style="border: 1px solid #475569; padding: 6px 5px; text-align: left; font-size: 10px;">विद्यार्थी का नाम</th>
-                  <th style="border: 1px solid #475569; padding: 6px 5px; text-align: left; font-size: 10px;">पिता/पति का नाम</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 10px;">कक्षा</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 10px;">व्हाट्सएप</th>
-                  <th style="border: 1px solid #475569; padding: 6px 5px; text-align: left; font-size: 10px;">गांव</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 10px;">शुल्क</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 9.5px;">UTR नंबर</th>
-                  <th style="border: 1px solid #475569; padding: 6px 3px; text-align: center; font-size: 9.5px;">पंजीकरण दिनांक</th>
+                <tr style="background-color: #e2e8f0; color: #000000;">
+                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">क्र.</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">रोल न.</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">परीक्षा स्तर</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">विद्यार्थी का नाम</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">पिता/पति का नाम</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">कक्षा</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 3px; text-align: center; font-size: 10.5px; font-weight: 900; color: #000000;">व्हाट्सएप</th>
+                  <th style="border: 1.5px solid #000000; padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 900; color: #000000;">गांव</th>
                 </tr>
               </thead>
               <tbody>
@@ -3963,9 +3954,9 @@ ${url}
               </tbody>
               ${tfootHtml}
             </table>
-            <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 5px; width: 100%; box-sizing: border-box;">
+            <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 700; color: #000000; border-top: 1.2px solid #000000; padding-top: 5px; width: 100%; box-sizing: border-box;">
               <span>यह सूची सीधे Google Sheets डेटाबेस से लाइव जनरेट की गई है।</span>
-              <span>गोपनीय एवं अधिकृत रिकॉर्ड — पृष्ठ ${p + 1}/${totalPages}</span>
+              <span>अधिकृत रिकॉर्ड — पृष्ठ ${p + 1}/${totalPages}</span>
             </div>
           </div>`;
       }
@@ -4000,8 +3991,8 @@ ${url}
         const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
         const examYear = cfg.examYear || "2026-27";
 
-        // Exact A4 Landscape width at 96 DPI (297mm = 1122.5px)
-        const PAGE_WIDTH_PX = 1122;
+        // Exact A4 Portrait width at 96 DPI (210mm = 793.7px)
+        const PAGE_WIDTH_PX = 794;
 
         // Parse pages into an off-DOM template first, then render ONE page at a time at document origin (0,0)
         // so scroll position, narrow mobile viewports, or multi-page vertical offsets NEVER shift data to one side!
@@ -4009,7 +4000,6 @@ ${url}
         tempParser.innerHTML = generateFullReportHtml(allApps, examYear);
         const pageTemplates = Array.from(tempParser.querySelectorAll(".pdf-report-page"));
 
-        // Reset scroll to (0,0) before html2canvas capture so it never adds a horizontal/vertical offset
         window.scrollTo(0, 0);
 
         stageHost = document.createElement("div");
@@ -4019,11 +4009,11 @@ ${url}
         if (pageTemplates.length > 0) {
           const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
           const pdf = JsPDFCtor
-            ? new JsPDFCtor({ unit: "mm", format: "a4", orientation: "landscape" })
-            : await html2pdf().set({ margin: 0, jsPDF: { unit: "mm", format: "a4", orientation: "landscape" } }).from(document.createElement("div")).toPdf().get("pdf");
+            ? new JsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait" })
+            : await html2pdf().set({ margin: 0, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" } }).from(document.createElement("div")).toPdf().get("pdf");
 
-          const pageWidthMm = 297;
-          const pageHeightMm = 210;
+          const pageWidthMm = 210;
+          const pageHeightMm = 297;
           const marginMm = 5;
           const maxImgWidthMm = pageWidthMm - marginMm * 2;
           const maxImgHeightMm = pageHeightMm - marginMm * 2;
@@ -4031,7 +4021,6 @@ ${url}
           for (let i = 0; i < pageTemplates.length; i++) {
             if (btnText) btnText.innerText = `⏳ PDF पेज ${i + 1}/${pageTemplates.length}...`;
 
-            // Mount ONLY the current page at exact (0,0) inside stageHost
             stageHost.innerHTML = "";
             const pageNode = pageTemplates[i];
             pageNode.style.margin = "0";
@@ -4041,14 +4030,13 @@ ${url}
             pageNode.style.breakAfter = "auto";
             stageHost.appendChild(pageNode);
 
-            // Wait two frames so layout & Devanagari fonts settle cleanly
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            const pageHeightPx = Math.ceil(pageNode.getBoundingClientRect().height || pageNode.scrollHeight || 740);
+            const pageHeightPx = Math.ceil(pageNode.getBoundingClientRect().height || pageNode.scrollHeight || 1050);
 
             const canvas = await html2pdf()
               .set({
                 margin: 0,
-                jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
                 html2canvas: {
                   scale: 2,
                   useCORS: true,
@@ -4056,7 +4044,7 @@ ${url}
                   width: PAGE_WIDTH_PX,
                   height: pageHeightPx,
                   windowWidth: PAGE_WIDTH_PX,
-                  windowHeight: Math.max(pageHeightPx, 800),
+                  windowHeight: Math.max(pageHeightPx, 1122),
                   x: 0,
                   y: 0,
                   scrollX: 0,
@@ -4074,10 +4062,10 @@ ${url}
               drawH = maxImgHeightMm;
               drawW = (canvas.width * drawH) / canvas.height;
             }
-            // Always center horizontally on A4 Landscape so left & right margins are 100% symmetrical!
+            // Always center horizontally on A4 Portrait so left & right margins are 100% symmetrical!
             const offsetX = (pageWidthMm - drawW) / 2;
             const offsetY = marginMm;
-            if (i > 0) pdf.addPage("a4", "landscape");
+            if (i > 0) pdf.addPage("a4", "portrait");
             pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
           }
 
@@ -4090,7 +4078,7 @@ ${url}
             filename: `GK_Exam_${examYear}_All_Applicants_Report.pdf`,
             image: { type: 'jpeg', quality: 0.96 },
             html2canvas: { scale: 2, useCORS: true, width: PAGE_WIDTH_PX, windowWidth: PAGE_WIDTH_PX, x: 0, y: 0, scrollX: 0, scrollY: 0 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: ['css', 'legacy'], after: '.pdf-report-page-break' }
           };
           await html2pdf().set(opt).from(reportEl).save();
@@ -4129,12 +4117,12 @@ ${url}
         reportEl.classList.remove("hidden");
         document.body.classList.add("report-print-active");
 
-        // Inject @page A4 landscape rule temporarily for accurate landscape print preview
+        // Inject @page A4 portrait rule temporarily for accurate portrait print preview
         let dynStyle = document.getElementById("dynamicLandscapePrintStyle");
         if (!dynStyle) {
           dynStyle = document.createElement("style");
           dynStyle.id = "dynamicLandscapePrintStyle";
-          dynStyle.textContent = "@page { size: A4 landscape; margin: 6mm; }";
+          dynStyle.textContent = "@page { size: A4 portrait; margin: 6mm; }";
           document.head.appendChild(dynStyle);
         }
 
