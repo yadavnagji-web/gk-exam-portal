@@ -1195,6 +1195,45 @@
 
       </div>
 
+      <!-- 2B. PERMANENT EXAM ROOM FORMS: ATTENDANCE SHEET (WITH SIGNATURE), VIKSHAK DUTY FORM & ABSENT FORM -->
+      <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 text-xs font-black text-emerald-950">
+              <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-700"></i>
+              <span>परीक्षा कक्ष स्थायी प्रपत्र (Attendance Sheet, वीक्षक ड्यूटी फॉर्म एवं अनुपस्थित फॉर्म)</span>
+            </div>
+            <p class="text-[11px] text-emerald-800 mt-0.5">
+              अपडेटेड रोल नं. अनुसार हस्ताक्षर सहित उपस्थिति पत्रक (Attendance Sheet), वीक्षक ड्यूटी चार्ट व अनुपस्थित पत्रक — A4 Portrait Bold Black PDF में हमेशा तैयार।
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label for="attendanceLevelFilter" class="text-[10px] font-bold text-emerald-950 whitespace-nowrap">स्तर:</label>
+            <select id="attendanceLevelFilter" class="px-2.5 py-1.5 rounded-xl border border-emerald-300 text-xs font-bold bg-white text-slate-900 outline-none">
+              <option value="ALL">सभी स्तर (All)</option>
+              <option value="LEVEL-1">Level-1 (12th+)</option>
+              <option value="LEVEL-2">Level-2 (9-12)</option>
+              <option value="LEVEL-3">Level-3 (5-8)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btnDownloadAttendancePdf" type="button" onclick="downloadAttendanceSheetPDF()" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            <span id="btnDownloadAttendancePdfText">उपस्थिति पत्रक (Signature सहित) PDF</span>
+          </button>
+          <button id="btnDownloadVikshakDutyPdf" type="button" onclick="downloadVikshakDutyFormPDF()" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-black active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+            <span id="btnDownloadVikshakDutyPdfText">वीक्षक ड्यूटी फॉर्म PDF</span>
+          </button>
+          <button id="btnDownloadAbsentFormPdf" type="button" onclick="downloadAbsentFormPDF()" class="w-full py-2.5 px-3 bg-rose-700 hover:bg-rose-800 active:scale-95 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5">
+            <i data-lucide="user-x" class="w-3.5 h-3.5"></i>
+            <span id="btnDownloadAbsentFormPdfText">अनुपस्थित फॉर्म (Absent) PDF</span>
+          </button>
+        </div>
+      </div>
+
 
       <!-- 3. ZERO-APPLICATION VILLAGES ALERT & VILLAGE BREAKDOWN -->
       <div class="space-y-3 pt-1">
@@ -4302,6 +4341,503 @@ ${url}
       }
     }
 
+    // =========================================================================
+    // PERMANENT EXAM ROOM FORMS: ATTENDANCE SHEET (SIGNATURE), VIKSHAK DUTY & ABSENT FORM
+    // =========================================================================
+
+    // Shared rock-solid A4 Portrait PDF renderer (single-page (0,0) staging + exact symmetric centering)
+    async function renderPagesHtmlToPortraitPdf(pagesHtml, filename, btnId, btnTextId, idleLabel) {
+      const btn = btnId ? document.getElementById(btnId) : null;
+      const btnText = btnTextId ? document.getElementById(btnTextId) : null;
+      const oldLabel = btnText ? btnText.innerText : idleLabel;
+
+      if (btn) btn.disabled = true;
+      if (btnText) btnText.innerText = "⏳ PDF तैयार हो रही है...";
+
+      const prevScrollX = window.scrollX || 0;
+      const prevScrollY = window.scrollY || 0;
+      let stageHost = null;
+
+      try {
+        const PAGE_WIDTH_PX = 794;
+        const tempParser = document.createElement("div");
+        tempParser.innerHTML = pagesHtml;
+        const pageTemplates = Array.from(tempParser.querySelectorAll(".pdf-report-page"));
+        if (pageTemplates.length === 0) throw new Error("PDF पेज तैयार नहीं हो सके।");
+
+        window.scrollTo(0, 0);
+
+        stageHost = document.createElement("div");
+        stageHost.style.cssText = `position: fixed; left: 0; top: 0; width: ${PAGE_WIDTH_PX}px; min-width: ${PAGE_WIDTH_PX}px; max-width: ${PAGE_WIDTH_PX}px; margin: 0; padding: 0; background: #ffffff; z-index: 2147483647; box-sizing: border-box; overflow: hidden; pointer-events: none;`;
+        document.body.appendChild(stageHost);
+
+        const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+        const pdf = JsPDFCtor
+          ? new JsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait" })
+          : await html2pdf().set({ margin: 0, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" } }).from(document.createElement("div")).toPdf().get("pdf");
+
+        const pageWidthMm = 210;
+        const pageHeightMm = 297;
+        const marginMm = 5;
+        const maxImgWidthMm = pageWidthMm - marginMm * 2;
+        const maxImgHeightMm = pageHeightMm - marginMm * 2;
+
+        for (let i = 0; i < pageTemplates.length; i++) {
+          if (btnText) btnText.innerText = `⏳ PDF पेज ${i + 1}/${pageTemplates.length}...`;
+
+          stageHost.innerHTML = "";
+          const pageNode = pageTemplates[i];
+          pageNode.style.margin = "0";
+          pageNode.style.width = `${PAGE_WIDTH_PX}px`;
+          pageNode.style.maxWidth = `${PAGE_WIDTH_PX}px`;
+          pageNode.style.pageBreakAfter = "auto";
+          pageNode.style.breakAfter = "auto";
+          stageHost.appendChild(pageNode);
+
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const pageHeightPx = Math.ceil(pageNode.getBoundingClientRect().height || pageNode.scrollHeight || 1080);
+
+          const canvas = await html2pdf()
+            .set({
+              margin: 0,
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                width: PAGE_WIDTH_PX,
+                height: pageHeightPx,
+                windowWidth: PAGE_WIDTH_PX,
+                windowHeight: Math.max(pageHeightPx, 1122),
+                x: 0,
+                y: 0,
+                scrollX: 0,
+                scrollY: 0
+              }
+            })
+            .from(pageNode)
+            .toCanvas()
+            .get("canvas");
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.96);
+          let drawW = maxImgWidthMm;
+          let drawH = (canvas.height * drawW) / canvas.width;
+          if (drawH > maxImgHeightMm) {
+            drawH = maxImgHeightMm;
+            drawW = (canvas.width * drawH) / canvas.height;
+          }
+          const offsetX = (pageWidthMm - drawW) / 2;
+          const offsetY = marginMm;
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
+        }
+
+        pdf.save(filename);
+      } catch (err) {
+        console.error("Exam form PDF error:", err);
+        alert("PDF तैयार करने में त्रुटि: " + err.message);
+      } finally {
+        if (stageHost && stageHost.parentNode) stageHost.parentNode.removeChild(stageHost);
+        window.scrollTo(prevScrollX, prevScrollY);
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.innerText = oldLabel || idleLabel;
+      }
+    }
+
+    // 1. ATTENDANCE SHEET (उपस्थिति पत्रक — Updated Unique Roll No Wise + Signature Column)
+    function buildAttendanceRowHtml(a, idx) {
+      const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+      const cellStyle = "border: 1.2px solid #000000; padding: 6.5px 3px; color: #000000; font-weight: 700; word-break: normal; overflow-wrap: break-word; overflow: hidden; max-width: 0; box-sizing: border-box; vertical-align: middle; line-height: 1.32;";
+      return `
+        <tr style="background-color: ${bg}; text-transform: uppercase;">
+          <td style="${cellStyle} text-align: center; font-size: 9.5px;">${idx + 1}</td>
+          <td style="${cellStyle} text-align: center; font-size: 10px; font-weight: 800;">${a.appNo || '-'}</td>
+          <td style="${cellStyle} text-align: left; font-size: 8.5px;">${a.level || '-'}</td>
+          <td style="${cellStyle} text-align: left; font-size: 9.2px; font-weight: 800;">${a.name || '-'}</td>
+          <td style="${cellStyle} text-align: left; font-size: 9px;">${a.father || '-'}</td>
+          <td style="${cellStyle} text-align: center; font-size: 8.2px;">${a.studentClass || '-'}</td>
+          <td style="${cellStyle} text-align: center; font-size: 9px;">${a.whatsapp || '-'}</td>
+          <td style="${cellStyle} text-align: left; font-size: 8.8px;">${a.village || '-'}</td>
+          <td style="${cellStyle} background-color: #ffffff;">&nbsp;</td>
+        </tr>`;
+    }
+
+    function generateAttendanceSheetHtml(apps, examYear, levelLabel) {
+      const PAGE_WIDTH_PX = 794;
+      const MAX_PAGE_HEIGHT_PX = 1122;
+      const thStyle = "border: 1.5px solid #000000; padding: 5.5px 3px; font-size: 9.5px; font-weight: 900; color: #000000; overflow: hidden; word-break: break-word; box-sizing: border-box;";
+      const tableHeadHtml = `
+        <colgroup>
+          <col style="width: 4%;">
+          <col style="width: 7%;">
+          <col style="width: 11.5%;">
+          <col style="width: 16.5%;">
+          <col style="width: 15.5%;">
+          <col style="width: 11%;">
+          <col style="width: 11%;">
+          <col style="width: 9.5%;">
+          <col style="width: 14%;">
+        </colgroup>
+        <thead>
+          <tr style="background-color: #e2e8f0; color: #000000;">
+            <th style="${thStyle} text-align: center;">क्र.</th>
+            <th style="${thStyle} text-align: center;">रोल न.</th>
+            <th style="${thStyle} text-align: left;">परीक्षा स्तर</th>
+            <th style="${thStyle} text-align: left;">विद्यार्थी का नाम</th>
+            <th style="${thStyle} text-align: left;">पिता/पति का नाम</th>
+            <th style="${thStyle} text-align: center;">कक्षा</th>
+            <th style="${thStyle} text-align: center;">व्हाट्सएप</th>
+            <th style="${thStyle} text-align: left;">गांव</th>
+            <th style="${thStyle} text-align: center;">हस्ताक्षर</th>
+          </tr>
+        </thead>`;
+
+      const makeHeader = (pageNum, totalPages, firstRoll, lastRoll, pageCount) => `
+        <div style="border-bottom: 2.2px solid #000000; padding-bottom: 6px; margin-bottom: 7px; color: #000000; width: 100%; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div>
+              <h1 style="margin: 0; font-size: 16px; font-weight: 900; color: #000000; text-transform: uppercase;">
+                GK EXAMINATION ${examYear} — परीक्षा कक्ष उपस्थिति पत्रक (ATTENDANCE SHEET)
+              </h1>
+              <p style="margin: 2px 0 0 0; font-size: 9.5px; font-weight: 700; color: #000000;">
+                वागड़ चौरासी सामान्य ज्ञान प्रतियोगिता | आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन | स्तर: ${levelLabel}
+              </p>
+            </div>
+            <div style="text-align: right; font-size: 10px; font-weight: 800; border: 1.5px solid #000000; border-radius: 5px; padding: 3px 8px; flex-shrink: 0;">
+              पृष्ठ ${pageNum}/${totalPages}<br/>कुल: ${apps.length}
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 5px 8px; border: 1.2px solid #000000; background: #f8fafc; font-size: 9.5px; font-weight: 800; color: #000000;">
+            <span>कक्ष क्र.: ________</span>
+            <span>रोल नं.: ${firstRoll} से ${lastRoll} (${pageCount})</span>
+            <span>दिनांक: ____________</span>
+            <span>उपस्थित: _____</span>
+            <span>अनुपस्थित: _____</span>
+          </div>
+        </div>`;
+
+      const makeFooter = (pageNum, totalPages) => `
+        <div style="margin-top: 8px; padding-top: 6px; border-top: 1.5px solid #000000; color: #000000; font-size: 9.5px; font-weight: 800; width: 100%; box-sizing: border-box;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-top: 10px;">
+            <span>वीक्षक का नाम व हस्ताक्षर: ________________________</span>
+            <span>केन्द्राधीक्षक हस्ताक्षर व मुहर: ________________________</span>
+            <span style="font-size: 8.8px;">पृष्ठ ${pageNum}/${totalPages}</span>
+          </div>
+        </div>`;
+
+      const measureHost = document.createElement("div");
+      measureHost.style.cssText = `position: fixed; left: -99999px; top: 0; width: ${PAGE_WIDTH_PX}px; visibility: hidden; pointer-events: none; box-sizing: border-box;`;
+      document.body.appendChild(measureHost);
+
+      const pageGroups = [];
+      try {
+        let idx = 0;
+        let pageIdx = 0;
+        while (idx < apps.length || pageIdx === 0) {
+          measureHost.innerHTML = `
+            <div class="pdf-report-page" style="width: ${PAGE_WIDTH_PX}px; padding: 12px 14px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box;">
+              ${makeHeader(pageIdx + 1, 99, '1001', '1030', 30)}
+              <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000;">
+                ${tableHeadHtml}
+                <tbody></tbody>
+              </table>
+              ${makeFooter(pageIdx + 1, 99)}
+            </div>`;
+          const box = measureHost.firstElementChild;
+          const tbody = box.querySelector("tbody");
+          const currentRows = [];
+
+          while (idx < apps.length) {
+            const tmp = document.createElement("table");
+            tmp.innerHTML = `<tbody>${buildAttendanceRowHtml(apps[idx], idx)}</tbody>`;
+            const tr = tmp.querySelector("tr");
+            tbody.appendChild(tr);
+            if (box.scrollHeight > MAX_PAGE_HEIGHT_PX && currentRows.length > 0) {
+              tbody.removeChild(tr);
+              break;
+            }
+            currentRows.push({ item: apps[idx], globalIdx: idx });
+            idx++;
+          }
+          pageGroups.push(currentRows);
+          pageIdx++;
+          if (apps.length === 0) break;
+        }
+      } finally {
+        if (measureHost.parentNode) measureHost.parentNode.removeChild(measureHost);
+      }
+
+      const totalPages = Math.max(1, pageGroups.length);
+      return pageGroups.map((group, p) => {
+        const isLast = (p === totalPages - 1);
+        const firstRoll = group.length ? (group[0].item.appNo || '-') : '-';
+        const lastRoll = group.length ? (group[group.length - 1].item.appNo || '-') : '-';
+        const rowsHtml = group.map(e => buildAttendanceRowHtml(e.item, e.globalIdx)).join("");
+        return `
+          <div class="pdf-report-page ${!isLast ? 'pdf-report-page-break' : ''}" style="width: ${PAGE_WIDTH_PX}px; margin: 0 auto; padding: 12px 14px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box; overflow: hidden; ${!isLast ? 'page-break-after: always; break-after: page;' : ''}">
+            ${makeHeader(p + 1, totalPages, firstRoll, lastRoll, group.length)}
+            <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000; background: #ffffff; color: #000000;">
+              ${tableHeadHtml}
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            ${makeFooter(p + 1, totalPages)}
+          </div>`;
+      }).join("");
+    }
+
+    async function downloadAttendanceSheetPDF() {
+      const allApps = (window.liveGoogleSheetApplications && window.liveGoogleSheetApplications.length > 0)
+        ? window.liveGoogleSheetApplications
+        : await fetchLiveGoogleSheetApplications(false);
+
+      if (!allApps || allApps.length === 0) {
+        alert("Google Sheet में अभी तक कोई आवेदन दर्ज नहीं हुआ है!");
+        return;
+      }
+
+      const sel = document.getElementById("attendanceLevelFilter");
+      const filterVal = sel ? sel.value : "ALL";
+      const filtered = allApps.filter(a => {
+        if (filterVal === "ALL") return true;
+        const lvl = (a.level || "").toUpperCase();
+        const num = parseInt(a.appNo) || 0;
+        if (filterVal === "LEVEL-1") return lvl.includes("LEVEL-1") || lvl.includes("LEVEL 1") || (num >= 1000 && num < 2000);
+        if (filterVal === "LEVEL-2") return lvl.includes("LEVEL-2") || lvl.includes("LEVEL 2") || (num >= 2000 && num < 3000);
+        return lvl.includes("LEVEL-3") || lvl.includes("LEVEL 3") || (num >= 3000 && num < 4000);
+      });
+
+      if (filtered.length === 0) {
+        alert("इस स्तर में अभी कोई आवेदक उपलब्ध नहीं है।");
+        return;
+      }
+
+      const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
+      const examYear = cfg.examYear || "2026-27";
+      const levelLabel = filterVal === "ALL" ? "सभी स्तर (Level 1, 2, 3)" : filterVal;
+      const html = generateAttendanceSheetHtml(filtered, examYear, levelLabel);
+      await renderPagesHtmlToPortraitPdf(
+        html,
+        `GK_Exam_${examYear}_Attendance_Sheet_${filterVal}.pdf`,
+        "btnDownloadAttendancePdf",
+        "btnDownloadAttendancePdfText",
+        "उपस्थिति पत्रक (Signature सहित) PDF"
+      );
+    }
+
+    // 2. VIKSHAK DUTY FORM (वीक्षक ड्यूटी चार्ट / नियुक्ति प्रपत्र — Permanent A4 Portrait Bold Black)
+    function generateVikshakDutyFormHtml(allApps, examYear) {
+      let c1 = 0, c2 = 0, c3 = 0;
+      let min1 = 99999, max1 = 0, min2 = 99999, max2 = 0, min3 = 99999, max3 = 0;
+      (allApps || []).forEach(a => {
+        const n = parseInt(a.appNo) || 0;
+        const lvl = (a.level || "").toUpperCase();
+        if (lvl.includes("LEVEL-1") || lvl.includes("LEVEL 1") || (n >= 1000 && n < 2000)) {
+          c1++; if (n > 0) { if (n < min1) min1 = n; if (n > max1) max1 = n; }
+        } else if (lvl.includes("LEVEL-2") || lvl.includes("LEVEL 2") || (n >= 2000 && n < 3000)) {
+          c2++; if (n > 0) { if (n < min2) min2 = n; if (n > max2) max2 = n; }
+        } else {
+          c3++; if (n > 0) { if (n < min3) min3 = n; if (n > max3) max3 = n; }
+        }
+      });
+      const total = c1 + c2 + c3;
+      const r1 = c1 ? `${min1}–${max1}` : "-";
+      const r2 = c2 ? `${min2}–${max2}` : "-";
+      const r3 = c3 ? `${min3}–${max3}` : "-";
+
+      const th = "border: 1.5px solid #000000; padding: 6px 4px; font-size: 10px; font-weight: 900; color: #000000; background: #e2e8f0; text-align: center; box-sizing: border-box;";
+      const td = "border: 1.2px solid #000000; padding: 7px 4px; font-size: 10px; font-weight: 700; color: #000000; height: 30px; box-sizing: border-box;";
+
+      let rows = "";
+      for (let i = 1; i <= 23; i++) {
+        rows += `
+          <tr>
+            <td style="${td} text-align: center;">${i}</td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td}"></td>
+            <td style="${td}"></td>
+            <td style="${td}"></td>
+          </tr>`;
+      }
+
+      return `
+        <div class="pdf-report-page" style="width: 794px; margin: 0 auto; padding: 14px 16px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box;">
+          <div style="border: 2px solid #000000; padding: 10px 12px; margin-bottom: 10px; text-align: center;">
+            <div style="font-size: 11px; font-weight: 800;">आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन (वागड़ चौरासी)</div>
+            <h1 style="margin: 3px 0 2px 0; font-size: 19px; font-weight: 900; text-transform: uppercase;">GK EXAMINATION ${examYear}</h1>
+            <div style="display: inline-block; margin-top: 3px; padding: 3px 14px; border: 1.8px solid #000000; font-size: 13px; font-weight: 900; background: #e2e8f0;">
+              वीक्षक ड्यूटी चार्ट एवं नियुक्ति प्रपत्र (INVIGILATOR DUTY FORM)
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; border: 1.5px solid #000000; font-size: 10.5px; font-weight: 800; color: #000000;">
+            <tr>
+              <td style="border: 1.2px solid #000000; padding: 6px 8px; width: 58%;">परीक्षा केन्द्र का नाम: ________________________________________</td>
+              <td style="border: 1.2px solid #000000; padding: 6px 8px; width: 42%;">परीक्षा दिनांक: _____________________</td>
+            </tr>
+            <tr>
+              <td style="border: 1.2px solid #000000; padding: 6px 8px;">केन्द्राधीक्षक का नाम व मो.: __________________________________</td>
+              <td style="border: 1.2px solid #000000; padding: 6px 8px;">परीक्षा समय: ________ से ________ तक</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="border: 1.2px solid #000000; padding: 6px 8px; background: #f8fafc; font-size: 10px;">
+                कुल परीक्षार्थी: <strong>${total}</strong> &nbsp;|&nbsp; Level-1: <strong>${c1}</strong> (रोल ${r1}) &nbsp;|&nbsp; Level-2: <strong>${c2}</strong> (रोल ${r2}) &nbsp;|&nbsp; Level-3: <strong>${c3}</strong> (रोल ${r3}) &nbsp;|&nbsp; कुल कक्ष: ______
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000;">
+            <colgroup>
+              <col style="width: 5%;">
+              <col style="width: 8%;">
+              <col style="width: 11%;">
+              <col style="width: 17%;">
+              <col style="width: 8%;">
+              <col style="width: 23%;">
+              <col style="width: 13%;">
+              <col style="width: 15%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="${th}">क्र.</th>
+                <th style="${th}">कक्ष क्र.</th>
+                <th style="${th}">परीक्षा स्तर</th>
+                <th style="${th}">रोल नं. (से — तक)</th>
+                <th style="${th}">कुल छात्र</th>
+                <th style="${th}">वीक्षक का नाम व पद</th>
+                <th style="${th}">मोबाइल नं.</th>
+                <th style="${th}">हस्ताक्षर</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div style="margin-top: 10px; border: 1.5px solid #000000; padding: 7px 10px; font-size: 9.5px; font-weight: 700; line-height: 1.45;">
+            <div style="font-weight: 900; text-decoration: underline; margin-bottom: 2px;">वीक्षकों के लिए आवश्यक निर्देश:</div>
+            1. परीक्षा प्रारम्भ होने से 30 मिनट पूर्व आवंटित कक्ष में उपस्थित होकर बैठक व्यवस्था व रोल नं. मिलान सुनिश्चित करें।<br/>
+            2. प्रत्येक परीक्षार्थी के मूल/अपडेटेड रोल नं. की जांच कर उपस्थिति पत्रक (Attendance Sheet) में हस्ताक्षर करवाएं व OMR शीट पर रोल नं. भरवाएं।<br/>
+            3. परीक्षा उपरान्त सभी OMR शीट क्रमवार गिनकर एवं अनुपस्थित फॉर्म (Absent Form) भरकर केन्द्राधीक्षक को जमा करवाएं।
+          </div>
+
+          <div style="margin-top: 26px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; font-weight: 900; padding: 0 8px;">
+            <div style="text-align: center;">____________________________<br/>परीक्षा प्रभारी हस्ताक्षर</div>
+            <div style="text-align: center;">____________________________<br/>केन्द्राधीक्षक हस्ताक्षर व मुहर</div>
+            <div style="text-align: center;">____________________________<br/>संयोजक / अध्यक्ष हस्ताक्षर</div>
+          </div>
+        </div>`;
+    }
+
+    async function downloadVikshakDutyFormPDF() {
+      const allApps = (window.liveGoogleSheetApplications && window.liveGoogleSheetApplications.length > 0)
+        ? window.liveGoogleSheetApplications
+        : await fetchLiveGoogleSheetApplications(false).catch(() => []);
+      const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
+      const examYear = cfg.examYear || "2026-27";
+      const html = generateVikshakDutyFormHtml(allApps, examYear);
+      await renderPagesHtmlToPortraitPdf(
+        html,
+        `GK_Exam_${examYear}_Vikshak_Duty_Form.pdf`,
+        "btnDownloadVikshakDutyPdf",
+        "btnDownloadVikshakDutyPdfText",
+        "वीक्षक ड्यूटी फॉर्म PDF"
+      );
+    }
+
+    // 3. ABSENT FORM (परीक्षा कक्ष अनुपस्थित विवरण पत्रक — Permanent A4 Portrait Bold Black)
+    function generateAbsentFormHtml(examYear) {
+      const th = "border: 1.5px solid #000000; padding: 6.5px 4px; font-size: 10.5px; font-weight: 900; color: #000000; background: #e2e8f0; text-align: center; box-sizing: border-box;";
+      const td = "border: 1.2px solid #000000; padding: 7px 5px; font-size: 10px; font-weight: 700; color: #000000; height: 31px; box-sizing: border-box;";
+
+      let rows = "";
+      for (let i = 1; i <= 23; i++) {
+        rows += `
+          <tr>
+            <td style="${td} text-align: center;">${i}</td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td} text-align: center;"></td>
+            <td style="${td}"></td>
+            <td style="${td}"></td>
+            <td style="${td}"></td>
+          </tr>`;
+      }
+
+      return `
+        <div class="pdf-report-page" style="width: 794px; margin: 0 auto; padding: 14px 16px; background: #ffffff; color: #000000; font-family: 'Plus Jakarta Sans', Arial, sans-serif; box-sizing: border-box;">
+          <div style="border: 2px solid #000000; padding: 10px 12px; margin-bottom: 10px; text-align: center;">
+            <div style="font-size: 11px; font-weight: 800;">आयोजक: डॉ. बी.आर. अम्बेडकर यादव युवा संगठन (वागड़ चौरासी)</div>
+            <h1 style="margin: 3px 0 2px 0; font-size: 19px; font-weight: 900; text-transform: uppercase;">GK EXAMINATION ${examYear}</h1>
+            <div style="display: inline-block; margin-top: 3px; padding: 3px 14px; border: 1.8px solid #000000; font-size: 13px; font-weight: 900; background: #e2e8f0;">
+              परीक्षा कक्ष अनुपस्थित छात्र विवरण पत्रक (ABSENTEE REPORT FORM)
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; border: 1.5px solid #000000; font-size: 10.5px; font-weight: 800; color: #000000;">
+            <tr>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px; width: 55%;">परीक्षा केन्द्र का नाम: ____________________________________</td>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px; width: 22%;">कक्ष क्र.: __________</td>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px; width: 23%;">दिनांक: ____________</td>
+            </tr>
+            <tr>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px;">परीक्षा स्तर: &nbsp; ☐ Level-1 (12th+) &nbsp;&nbsp; ☐ Level-2 (9-12) &nbsp;&nbsp; ☐ Level-3 (5-8)</td>
+              <td colspan="2" style="border: 1.2px solid #000000; padding: 6.5px 8px;">आवंटित रोल नं.: __________ से __________ तक</td>
+            </tr>
+            <tr style="background: #f8fafc;">
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px;">कक्ष में कुल आवंटित परीक्षार्थी: ___________</td>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px;">कुल उपस्थित: ________</td>
+              <td style="border: 1.2px solid #000000; padding: 6.5px 8px;">कुल अनुपस्थित: ________</td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; table-layout: fixed; border-collapse: collapse; border: 1.8px solid #000000;">
+            <colgroup>
+              <col style="width: 6%;">
+              <col style="width: 14%;">
+              <col style="width: 13%;">
+              <col style="width: 24%;">
+              <col style="width: 23%;">
+              <col style="width: 20%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th style="${th}">क्र.</th>
+                <th style="${th}">अनुपस्थित रोल न.</th>
+                <th style="${th}">परीक्षा स्तर</th>
+                <th style="${th}">विद्यार्थी का नाम</th>
+                <th style="${th}">पिता/पति का नाम</th>
+                <th style="${th}">गांव / विशेष टिप्पणी</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div style="margin-top: 10px; border: 1.5px solid #000000; padding: 8px 10px; font-size: 10.5px; font-weight: 800; line-height: 1.7;">
+            <div>कुल अनुपस्थित परीक्षार्थी (अंकों में): _____________ &nbsp;&nbsp; (शब्दों में): ______________________________________________</div>
+            <div style="font-size: 9.5px; font-weight: 700;">प्रमाणित किया जाता है कि उपरोक्त अनुपस्थित परीक्षार्थियों के रोल नं. उपस्थिति पत्रक एवं OMR पैकेट से मिलान कर लिए गए हैं।</div>
+          </div>
+
+          <div style="margin-top: 28px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; font-weight: 900; padding: 0 8px;">
+            <div style="text-align: center;">____________________________<br/>वीक्षक-1 के नाम व हस्ताक्षर</div>
+            <div style="text-align: center;">____________________________<br/>वीक्षक-2 के नाम व हस्ताक्षर</div>
+            <div style="text-align: center;">____________________________<br/>केन्द्राधीक्षक हस्ताक्षर व मुहर</div>
+          </div>
+        </div>`;
+    }
+
+    async function downloadAbsentFormPDF() {
+      const cfg = typeof getSettings === "function" ? getSettings() : { examYear: "2026-27" };
+      const examYear = cfg.examYear || "2026-27";
+      const html = generateAbsentFormHtml(examYear);
+      await renderPagesHtmlToPortraitPdf(
+        html,
+        `GK_Exam_${examYear}_Absent_Form.pdf`,
+        "btnDownloadAbsentFormPdf",
+        "btnDownloadAbsentFormPdfText",
+        "अनुपस्थित फॉर्म (Absent) PDF"
+      );
+    }
+
   
     // =========================================================================
     // OMR SHEET GENERATION & BATCH PRINT ENGINE (ZIPGRADE 100-Q COMPATIBLE)
@@ -4698,6 +5234,9 @@ ${url}
     window.exportToMultiSheetExcel = exportToMultiSheetExcel;
     window.downloadAllApplicationsPDF = downloadAllApplicationsPDF;
     window.printAllApplicationsReport = printAllApplicationsReport;
+    window.downloadAttendanceSheetPDF = downloadAttendanceSheetPDF;
+    window.downloadVikshakDutyFormPDF = downloadVikshakDutyFormPDF;
+    window.downloadAbsentFormPDF = downloadAbsentFormPDF;
     window.syncAndRefreshAdminDashboard = syncAndRefreshAdminDashboard;
     window.reopenStep1Payment = reopenStep1Payment;
     window.switchTab = switchTab;
